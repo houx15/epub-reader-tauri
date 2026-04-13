@@ -89,6 +89,30 @@ pub fn delete_note(db: &Db, id: &str) -> AppResult<()> {
     Ok(())
 }
 
+pub fn export_notes_markdown(db: &Db, book_id: &str) -> AppResult<String> {
+    let notes = list_notes(db, book_id)?;
+    let mds: Vec<String> = notes.into_iter().map(|n| n.content_md).collect();
+    Ok(mds.join("\n\n---\n\n"))
+}
+
+pub fn import_notes_markdown(db: &Db, book_id: &str, md: &str) -> AppResult<Vec<Note>> {
+    ensure_book_exists(db, book_id)?;
+    let content_json = format!(
+        r#"{{"type":"doc","content":[{{"type":"paragraph","content":[{{"type":"text","text":{}}}]}}]}}"#,
+        serde_json::to_string(md)?
+    );
+    let note = upsert_note(
+        db,
+        NoteInput {
+            id: None,
+            book_id: book_id.to_string(),
+            content_json,
+            content_md: md.to_string(),
+        },
+    )?;
+    Ok(vec![note])
+}
+
 fn ensure_book_exists(db: &Db, book_id: &str) -> AppResult<()> {
     let n: i64 = db.conn().query_row(
         "SELECT COUNT(*) FROM books WHERE id = ?1",

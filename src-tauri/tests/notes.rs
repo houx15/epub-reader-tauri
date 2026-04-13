@@ -102,6 +102,68 @@ fn delete_removes_row() {
 }
 
 #[test]
+fn export_markdown_concatenates_notes() {
+    let mut c = ctx();
+    let book_id = seed_book(&mut c);
+    let (j1, _) = doc("a");
+    let (j2, _) = doc("b");
+    notes::upsert_note(
+        &c.db,
+        NoteInput {
+            id: None,
+            book_id: book_id.clone(),
+            content_json: j1,
+            content_md: "first note".into(),
+        },
+    )
+    .unwrap();
+    notes::upsert_note(
+        &c.db,
+        NoteInput {
+            id: None,
+            book_id: book_id.clone(),
+            content_json: j2,
+            content_md: "second note".into(),
+        },
+    )
+    .unwrap();
+    let md = notes::export_notes_markdown(&c.db, &book_id).unwrap();
+    assert!(md.contains("first note"));
+    assert!(md.contains("second note"));
+    assert!(md.contains("---"));
+}
+
+#[test]
+fn export_markdown_empty_for_no_notes() {
+    let mut c = ctx();
+    let book_id = seed_book(&mut c);
+    let md = notes::export_notes_markdown(&c.db, &book_id).unwrap();
+    assert_eq!(md, "");
+}
+
+#[test]
+fn import_markdown_creates_single_note() {
+    let mut c = ctx();
+    let book_id = seed_book(&mut c);
+    let created = notes::import_notes_markdown(
+        &c.db,
+        &book_id,
+        "# Imported\n\nSome body text.",
+    )
+    .unwrap();
+    assert_eq!(created.len(), 1);
+    assert!(created[0].content_md.contains("Imported"));
+    let all = notes::list_notes(&c.db, &book_id).unwrap();
+    assert_eq!(all.len(), 1);
+}
+
+#[test]
+fn import_markdown_rejects_unknown_book() {
+    let c = ctx();
+    assert!(notes::import_notes_markdown(&c.db, "nope", "x").is_err());
+}
+
+#[test]
 fn upsert_rejects_unknown_book() {
     let c = ctx();
     let (j, m) = doc("x");
