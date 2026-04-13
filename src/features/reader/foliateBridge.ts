@@ -1,0 +1,77 @@
+export type Format = "epub" | "pdf" | "txt";
+
+interface LocationChangedEvent {
+  location: string;
+  progress: number;
+}
+
+interface SelectionChangedEvent {
+  text: string;
+  location: string;
+}
+
+type EventMap = {
+  ready: void;
+  locationChanged: LocationChangedEvent;
+  selectionChanged: SelectionChangedEvent;
+};
+
+type Handler<K extends keyof EventMap> = (payload: EventMap[K]) => void;
+
+export class FoliateBridge {
+  private handlers: { [K in keyof EventMap]?: Set<Handler<K>> } = {};
+  private listener: (e: MessageEvent) => void;
+
+  constructor(private iframe: HTMLIFrameElement) {
+    this.listener = (e: MessageEvent) => this.onMessage(e);
+    window.addEventListener("message", this.listener);
+  }
+
+  loadBook(bytes: Uint8Array, format: Format): void {
+    this.post({ type: "loadBook", bytes, format });
+  }
+
+  goToLocation(location: string): void {
+    this.post({ type: "goToLocation", location });
+  }
+
+  nextPage(): void {
+    this.post({ type: "nextPage" });
+  }
+
+  prevPage(): void {
+    this.post({ type: "prevPage" });
+  }
+
+  on<K extends keyof EventMap>(type: K, handler: Handler<K>): void {
+    let set = this.handlers[type] as Set<Handler<K>> | undefined;
+    if (!set) {
+      set = new Set<Handler<K>>();
+      (this.handlers as Record<string, Set<Handler<K>>>)[type] = set;
+    }
+    set.add(handler);
+  }
+
+  off<K extends keyof EventMap>(type: K, handler: Handler<K>): void {
+    this.handlers[type]?.delete(handler);
+  }
+
+  dispose(): void {
+    window.removeEventListener("message", this.listener);
+    this.handlers = {};
+  }
+
+  private post(msg: object): void {
+    this.iframe.contentWindow?.postMessage(msg, "*");
+  }
+
+  private onMessage(e: MessageEvent): void {
+    const data = e.data as { type?: keyof EventMap } & Record<string, unknown>;
+    if (!data?.type) return;
+    const set = this.handlers[data.type];
+    if (!set) return;
+    for (const h of set) {
+      (h as (p: unknown) => void)(data);
+    }
+  }
+}
