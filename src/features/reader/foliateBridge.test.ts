@@ -16,6 +16,27 @@ describe("FoliateBridge", () => {
     bridge.dispose();
   });
 
+  it("applySettings posts applySettings message", () => {
+    const iframe = document.createElement("iframe");
+    const post = vi.fn();
+    Object.defineProperty(iframe, "contentWindow", { value: { postMessage: post }, writable: true });
+    const bridge = new FoliateBridge(iframe);
+    bridge.applySettings({
+      fontFamily: "serif",
+      fontSize: 18,
+      lineHeight: 1.6,
+      margin: 48,
+      justify: true,
+      cjkSpacing: true,
+      theme: "dark",
+    });
+    expect(post).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "applySettings", payload: expect.objectContaining({ theme: "dark" }) }),
+      "*"
+    );
+    bridge.dispose();
+  });
+
   it("calls handler when iframe posts locationChanged", () => {
     const iframe = { contentWindow: { postMessage: vi.fn() } } as unknown as HTMLIFrameElement;
     const bridge = new FoliateBridge(iframe);

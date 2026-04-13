@@ -1,3 +1,5 @@
+import type { Settings } from "../../ipc/types";
+
 export type Format = "epub" | "pdf" | "txt";
 
 interface LocationChangedEvent {
@@ -41,6 +43,10 @@ export class FoliateBridge {
 
   prevPage(): void {
     this.post({ type: "prevPage" });
+  }
+
+  applySettings(settings: Settings): void {
+    this.post({ type: "applySettings", payload: settings });
   }
 
   on<K extends keyof EventMap>(type: K, handler: Handler<K>): void {
