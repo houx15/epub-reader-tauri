@@ -45,28 +45,11 @@ export function NotebookPanel({ bookId, onClose, initialActiveNoteId }: Props) {
     <aside
       role="complementary"
       aria-label="Notebook"
-      style={{
-        position: "absolute",
-        right: 0,
-        top: 0,
-        bottom: 0,
-        width: 360,
-        background: "#fff",
-        borderLeft: "1px solid #eee",
-        display: "flex",
-        flexDirection: "column",
-      }}
+      className="notebook-panel"
     >
-      <header
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          padding: 12,
-          borderBottom: "1px solid #eee",
-        }}
-      >
+      <header className="notebook-panel__header">
         <strong>Notebook</strong>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="notebook-panel__actions">
           <button type="button" onClick={handleExport}>
             Export
           </button>
@@ -78,37 +61,25 @@ export function NotebookPanel({ bookId, onClose, initialActiveNoteId }: Props) {
           </button>
         </div>
       </header>
-      <div style={{ display: "flex", flex: 1, minHeight: 0 }}>
-        <ul
-          style={{
-            listStyle: "none",
-            margin: 0,
-            padding: 8,
-            width: 140,
-            borderRight: "1px solid #eee",
-            overflowY: "auto",
-          }}
-        >
+      <div className="notebook-panel__body">
+        <ul className="notebook-panel__list">
           {notes.map((n: Note) => (
             <li key={n.id}>
               <button
                 type="button"
                 onClick={() => setActiveId(n.id)}
-                style={{
-                  width: "100%",
-                  textAlign: "left",
-                  padding: 6,
-                  background: activeId === n.id ? "#f0f0f0" : "transparent",
-                  border: 0,
-                  cursor: "pointer",
-                }}
+                className={
+                  activeId === n.id
+                    ? "notebook-panel__note notebook-panel__note--active"
+                    : "notebook-panel__note"
+                }
               >
                 {n.contentMd.slice(0, 40) || "(empty)"}
               </button>
             </li>
           ))}
         </ul>
-        <div style={{ flex: 1, padding: 12, overflow: "auto" }}>
+        <div className="notebook-panel__editor">
           {active ? (
             <NoteEditor
               initialMarkdown={active.contentMd}
@@ -122,7 +93,7 @@ export function NotebookPanel({ bookId, onClose, initialActiveNoteId }: Props) {
               }}
             />
           ) : (
-            <div style={{ color: "#888" }}>Select a note to edit</div>
+            <div className="notebook-panel__empty">Select a note to edit</div>
           )}
           {active && (
             <button
@@ -131,7 +102,7 @@ export function NotebookPanel({ bookId, onClose, initialActiveNoteId }: Props) {
                 del.mutate(active.id);
                 setActiveId(null);
               }}
-              style={{ marginTop: 12 }}
+              className="notebook-panel__delete"
             >
               Delete note
             </button>

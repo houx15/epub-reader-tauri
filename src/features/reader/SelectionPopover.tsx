@@ -26,20 +26,7 @@ export function SelectionPopover({ selection, onHighlight, onAddNote }: Props) {
     <div
       role="toolbar"
       aria-label="selection actions"
-      style={{
-        position: "absolute",
-        top: 60,
-        left: "50%",
-        transform: "translateX(-50%)",
-        display: "flex",
-        gap: 8,
-        padding: 8,
-        background: "#fff",
-        border: "1px solid #ddd",
-        borderRadius: 6,
-        boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-        zIndex: 10,
-      }}
+      className="selection-popover"
     >
       {COLORS.map((c) => (
         <button
@@ -47,14 +34,7 @@ export function SelectionPopover({ selection, onHighlight, onAddNote }: Props) {
           type="button"
           aria-label={c}
           onClick={() => onHighlight(c)}
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: "50%",
-            border: "1px solid #ccc",
-            background: colorSwatch(c),
-            cursor: "pointer",
-          }}
+          className={`selection-popover__swatch selection-popover__swatch--${c}`}
         />
       ))}
       <button type="button" onClick={onAddNote}>
@@ -62,19 +42,4 @@ export function SelectionPopover({ selection, onHighlight, onAddNote }: Props) {
       </button>
     </div>
   );
-}
-
-function colorSwatch(c: HighlightColor): string {
-  switch (c) {
-    case "yellow":
-      return "#fff59d";
-    case "green":
-      return "#c8e6c9";
-    case "blue":
-      return "#bbdefb";
-    case "pink":
-      return "#f8bbd0";
-    case "underline":
-      return "repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 8px)";
-  }
 }
