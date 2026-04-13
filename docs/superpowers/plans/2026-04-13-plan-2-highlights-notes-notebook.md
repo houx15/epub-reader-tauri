@@ -1022,9 +1022,11 @@ export interface NewHighlight {
   color: HighlightColor;
 }
 
+// Rust's NoteIdUpdate enum uses #[serde(rename_all = "camelCase")], so
+// the tag values are lowercase. Keep these in sync with Rust.
 export type NoteIdUpdate =
-  | { op: "Set"; value: string }
-  | { op: "Clear" };
+  | { op: "set"; value: string }
+  | { op: "clear" };
 
 export interface HighlightPatch {
   color?: HighlightColor;
