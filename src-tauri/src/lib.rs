@@ -4,7 +4,11 @@ pub mod error;
 pub mod parsers;
 pub mod state;
 
-use crate::db::models::{Book, BookSummary, OpenedBook, ReadingPosition};
+use crate::commands::{highlights as hl_cmd, notes as nt_cmd};
+use crate::db::models::{
+    Book, BookSummary, Highlight, HighlightPatch, NewHighlight, Note, NoteInput, OpenedBook,
+    ReadingPosition,
+};
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
 use tauri::{Manager, State};
@@ -111,6 +115,74 @@ async fn pick_book_file(app: tauri::AppHandle) -> AppResult<Option<String>> {
     }
 }
 
+#[tauri::command]
+fn list_highlights(state: State<'_, AppState>, book_id: String) -> AppResult<Vec<Highlight>> {
+    let db = lock_db(&state)?;
+    hl_cmd::list_highlights(&db, &book_id)
+}
+
+#[tauri::command]
+fn create_highlight(state: State<'_, AppState>, input: NewHighlight) -> AppResult<Highlight> {
+    let db = lock_db(&state)?;
+    hl_cmd::create_highlight(&db, input)
+}
+
+#[tauri::command]
+fn update_highlight(
+    state: State<'_, AppState>,
+    id: String,
+    patch: HighlightPatch,
+) -> AppResult<Highlight> {
+    let db = lock_db(&state)?;
+    hl_cmd::update_highlight(&db, &id, patch)
+}
+
+#[tauri::command]
+fn delete_highlight(state: State<'_, AppState>, id: String) -> AppResult<()> {
+    let db = lock_db(&state)?;
+    hl_cmd::delete_highlight(&db, &id)
+}
+
+#[tauri::command]
+fn list_notes(state: State<'_, AppState>, book_id: String) -> AppResult<Vec<Note>> {
+    let db = lock_db(&state)?;
+    nt_cmd::list_notes(&db, &book_id)
+}
+
+#[tauri::command]
+fn get_note(state: State<'_, AppState>, id: String) -> AppResult<Option<Note>> {
+    let db = lock_db(&state)?;
+    nt_cmd::get_note(&db, &id)
+}
+
+#[tauri::command]
+fn upsert_note(state: State<'_, AppState>, input: NoteInput) -> AppResult<Note> {
+    let db = lock_db(&state)?;
+    nt_cmd::upsert_note(&db, input)
+}
+
+#[tauri::command]
+fn delete_note(state: State<'_, AppState>, id: String) -> AppResult<()> {
+    let db = lock_db(&state)?;
+    nt_cmd::delete_note(&db, &id)
+}
+
+#[tauri::command]
+fn export_notes_markdown(state: State<'_, AppState>, book_id: String) -> AppResult<String> {
+    let db = lock_db(&state)?;
+    nt_cmd::export_notes_markdown(&db, &book_id)
+}
+
+#[tauri::command]
+fn import_notes_markdown(
+    state: State<'_, AppState>,
+    book_id: String,
+    md: String,
+) -> AppResult<Vec<Note>> {
+    let db = lock_db(&state)?;
+    nt_cmd::import_notes_markdown(&db, &book_id, &md)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -137,6 +209,16 @@ pub fn run() {
             log_reading_time,
             read_book_bytes,
             pick_book_file,
+            list_highlights,
+            create_highlight,
+            update_highlight,
+            delete_highlight,
+            list_notes,
+            get_note,
+            upsert_note,
+            delete_note,
+            export_notes_markdown,
+            import_notes_markdown,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
