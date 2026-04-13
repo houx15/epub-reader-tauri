@@ -89,3 +89,8 @@ htmlcov/
 
 # tdd-guardian generated artifacts
 .claude/tdd-guardian/state.json
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
