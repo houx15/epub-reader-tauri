@@ -1,5 +1,6 @@
 reference/
 reference/*
+.worktrees/
 
 # =============================================================================
 # AI CODING ASSISTANTS
