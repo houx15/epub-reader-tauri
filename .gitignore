@@ -86,3 +86,6 @@ logs/
 coverage/
 .nyc_output/
 htmlcov/
+
+# tdd-guardian generated artifacts
+.claude/tdd-guardian/state.json

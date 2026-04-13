@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "stack": "dual",
+  "packageManager": "pnpm",
+  "testCommand": "pnpm test && cargo test --manifest-path src-tauri/Cargo.toml",
+  "coverageCommand": "pnpm test:coverage",
+  "coverageSummaryPath": "coverage/coverage-summary.json",
+  "mutationCommand": null,
+  "coverageThresholds": {
+    "lines": 100,
+    "functions": 100,
+    "branches": 100,
+    "statements": 100
+  },
+  "notes": {
+    "frontend": "Vitest + React Testing Library — coverage gate enforced via coverage/coverage-summary.json",
+    "backend": "cargo test — Rust integration tests run in src-tauri/tests/, no coverage gate (enforced by TDD discipline in plan)",
+    "stackDetection": "Detected Tauri 2 (Rust backend in src-tauri/) + React + TypeScript + Vite frontend (package.json with vitest). Dual-stack: testCommand runs both."
+  }
+}
