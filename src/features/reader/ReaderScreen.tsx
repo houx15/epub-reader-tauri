@@ -42,8 +42,11 @@ export function ReaderScreen() {
 
   const initialProgress = data?.opened.position?.progress ?? 0;
   const [progress, setProgress] = useState<number>(0);
-  const [readerLoaded, setReaderLoaded] = useState<boolean>(false);
-  const [readerError, setReaderError] = useState<string | null>(null);
+  const [readerState, setReaderState] = useState<{
+    bookId: string;
+    loaded: boolean;
+    error: string | null;
+  }>({ bookId, loaded: false, error: null });
   const [selection, setSelection] = useState<Selection | null>(null);
   const [notebookOpen, setNotebookOpen] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
@@ -52,11 +55,6 @@ export function ReaderScreen() {
   useEffect(() => {
     setProgress(initialProgress);
   }, [initialProgress]);
-
-  useEffect(() => {
-    setReaderLoaded(false);
-    setReaderError(null);
-  }, [bookId]);
 
   const { onLocation } = useReadingPosition(bookId);
   const { markActive } = useReadingTimer(bookId);
@@ -77,6 +75,21 @@ export function ReaderScreen() {
   const handleSelectionChanged = useCallback((sel: Selection) => {
     setSelection(sel);
   }, []);
+
+  const handleReaderLoaded = useCallback(() => {
+    setReaderState({ bookId, loaded: true, error: null });
+  }, [bookId]);
+
+  const handleReaderError = useCallback(
+    (message: string) => {
+      setReaderState({ bookId, loaded: false, error: message });
+    },
+    [bookId],
+  );
+
+  const readerLoaded =
+    readerState.bookId === bookId ? readerState.loaded : false;
+  const readerError = readerState.bookId === bookId ? readerState.error : null;
 
   const handlePickColor = useCallback(
     (color: HighlightColor) => {
@@ -157,8 +170,8 @@ export function ReaderScreen() {
           bytes={bytes}
           format={book.format}
           initialLocation={position?.location ?? null}
-          onBookLoaded={() => setReaderLoaded(true)}
-          onReaderError={(message) => setReaderError(message)}
+          onBookLoaded={handleReaderLoaded}
+          onReaderError={handleReaderError}
           onLocationChanged={handleLocationChanged}
           onController={(c) => {
             controllerRef.current = c;
