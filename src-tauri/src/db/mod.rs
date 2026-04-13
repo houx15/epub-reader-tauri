@@ -4,6 +4,7 @@ use std::path::Path;
 
 pub mod models;
 pub mod queries;
+pub mod settings;
 
 pub struct Db {
     conn: Connection,
