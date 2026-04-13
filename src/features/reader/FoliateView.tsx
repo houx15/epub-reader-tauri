@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { FoliateBridge, type Format } from "./foliateBridge";
+import type { Settings } from "../../ipc/types";
 
 export interface FoliateController {
   nextPage: () => void;
@@ -14,6 +15,7 @@ interface Props {
   onReady?: () => void;
   onController?: (controller: FoliateController) => void;
   onSelectionChanged?: (sel: { text: string; location: string }) => void;
+  settings?: Settings | null;
 }
 
 export function FoliateView({
@@ -24,9 +26,16 @@ export function FoliateView({
   onReady,
   onController,
   onSelectionChanged,
+  settings,
 }: Props) {
   const ref = useRef<HTMLIFrameElement | null>(null);
   const bridgeRef = useRef<FoliateBridge | null>(null);
+  const settingsRef = useRef<Settings | null>(settings ?? null);
+
+  useEffect(() => {
+    settingsRef.current = settings ?? null;
+    if (settings) bridgeRef.current?.applySettings(settings);
+  }, [settings]);
 
   useEffect(() => {
     const iframe = ref.current;
@@ -40,6 +49,7 @@ export function FoliateView({
 
     const handleReady = () => {
       if (initialLocation) bridge.goToLocation(initialLocation);
+      if (settingsRef.current) bridge.applySettings(settingsRef.current);
       onReady?.();
     };
     const handleLoc = ({ location, progress }: { location: string; progress: number }) =>

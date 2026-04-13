@@ -14,6 +14,7 @@
     <script type="module">
       import "./foliate-js/view.js";
       const view = document.getElementById("view");
+      window.view = view;
       let currentFormat = null;
 
       window.addEventListener("message", async (e) => {
@@ -31,6 +32,31 @@
           view.next();
         } else if (msg.type === "prevPage") {
           view.prev();
+        } else if (msg.type === "applySettings") {
+          const s = msg.payload;
+          if (!s) return;
+          const root = document.documentElement;
+          root.dataset.theme = s.theme;
+          root.style.setProperty(
+            "--reader-font-family",
+            s.fontFamily === "serif"
+              ? "Georgia, serif"
+              : s.fontFamily === "sans"
+              ? "system-ui, sans-serif"
+              : "serif"
+          );
+          root.style.setProperty("--reader-font-size", s.fontSize + "px");
+          root.style.setProperty("--reader-line-height", String(s.lineHeight));
+          root.style.setProperty("--reader-margin", s.margin + "px");
+          root.style.setProperty("--reader-justify", s.justify ? "justify" : "start");
+          if (window.view && typeof window.view.renderer?.setStyles === "function") {
+            window.view.renderer.setStyles(`
+              html, body { font-family: var(--reader-font-family); font-size: var(--reader-font-size); line-height: var(--reader-line-height); }
+              body { padding: var(--reader-margin); text-align: var(--reader-justify); }
+              html[data-theme="sepia"] body { background: #f4ecd8; color: #5b4636; }
+              html[data-theme="dark"] body { background: #1a1a1a; color: #e6e6e6; }
+            `);
+          }
         }
       });
 
