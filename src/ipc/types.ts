@@ -80,3 +80,24 @@ export interface NoteInput {
   contentJson: string;
   contentMd: string;
 }
+
+export interface Settings {
+  fontFamily: "serif" | "sans" | "system";
+  fontSize: number;
+  lineHeight: number;
+  margin: number;
+  justify: boolean;
+  cjkSpacing: boolean;
+  theme: "light" | "sepia" | "dark";
+}
+
+export interface DaySeconds {
+  day: string;
+  seconds: number;
+}
+
+export interface ReadingStats {
+  totalSeconds: number;
+  daysRead: number;
+  last7: DaySeconds[];
+}
