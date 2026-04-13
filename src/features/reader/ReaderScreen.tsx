@@ -165,7 +165,7 @@ export function ReaderScreen() {
         onToggleNotebook={() => setNotebookOpen((v) => !v)}
         onToggleSettings={() => setSettingsOpen((v) => !v)}
       />
-      <main className="reader-screen__view" style={{ position: "relative" }}>
+      <main className="reader-screen__view">
         <FoliateView
           bytes={bytes}
           format={book.format}

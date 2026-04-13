@@ -24,24 +24,40 @@ export function Toolbar({
           <div className="reader-toolbar__author">{author}</div>
         ) : null}
       </div>
-      {onToggleNotebook ? (
-        <button
-          type="button"
-          onClick={onToggleNotebook}
-          aria-label="Notebook"
-        >
-          Notebook
-        </button>
-      ) : null}
-      {onToggleSettings ? (
-        <button
-          type="button"
-          onClick={onToggleSettings}
-          aria-label="Settings"
-        >
-          ⚙
-        </button>
-      ) : null}
+      <div className="reader-toolbar__actions">
+        {onToggleNotebook ? (
+          <button
+            type="button"
+            className="reader-toolbar__action reader-toolbar__action--notebook"
+            onClick={onToggleNotebook}
+            aria-label="Notebook"
+            title="Notebook"
+          >
+            <span className="reader-toolbar__action-label reader-toolbar__action-label--wide">
+              Notebook
+            </span>
+            <span className="reader-toolbar__action-label reader-toolbar__action-label--narrow">
+              Note
+            </span>
+          </button>
+        ) : null}
+        {onToggleSettings ? (
+          <button
+            type="button"
+            className="reader-toolbar__action reader-toolbar__action--settings"
+            onClick={onToggleSettings}
+            aria-label="Settings"
+            title="Settings"
+          >
+            <span className="reader-toolbar__action-label reader-toolbar__action-label--wide">
+              Settings
+            </span>
+            <span className="reader-toolbar__action-label reader-toolbar__action-label--narrow">
+              Prefs
+            </span>
+          </button>
+        ) : null}
+      </div>
     </header>
   );
 }
