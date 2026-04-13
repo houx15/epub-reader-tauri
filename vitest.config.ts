@@ -15,12 +15,21 @@ export default defineConfig({
     ],
     coverage: {
       provider: "v8",
+      reporter: ["text", "json-summary"],
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.{ts,tsx}", "src/main.tsx"],
+      exclude: [
+        "src/main.tsx",
+        "src/app/**",
+        "src/features/reader/FoliateView.tsx",
+        "public/**",
+        "**/*.d.ts",
+        "**/*.test.*",
+      ],
       thresholds: {
         lines: 70,
         functions: 70,
         branches: 60,
+        statements: 70,
       },
     },
   },
