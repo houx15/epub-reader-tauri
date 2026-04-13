@@ -20,7 +20,10 @@ export function StatsWidget({ today }: Props) {
           <span
             key={d.day}
             title={`${d.day}: ${Math.round(d.seconds / 60)} min`}
-            style={{ height: `${(d.seconds / max) * 100}%` }}
+            style={{
+              height: `${Math.max(12, Math.round((d.seconds / max) * 100))}%`,
+              minHeight: 12,
+            }}
           />
         ))}
       </div>

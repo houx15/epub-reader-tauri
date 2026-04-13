@@ -9,23 +9,17 @@ interface Props {
 export function RecentGrid({ books, onOpen }: Props) {
   if (books.length === 0) {
     return (
-      <div style={{ padding: 48, textAlign: "center", color: "#888" }}>
-        No books yet. Click "Open a book" to begin.
+      <div className="recent-grid__empty">
+        <h2>No books yet</h2>
+        <p>Open an EPUB to begin reading.</p>
       </div>
     );
   }
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-        gap: 16,
-        padding: 24,
-      }}
-    >
+    <section className="recent-grid" aria-label="Recent books">
       {books.map((b) => (
         <BookCard key={b.id} summary={b} onOpen={onOpen} />
       ))}
-    </div>
+    </section>
   );
 }
