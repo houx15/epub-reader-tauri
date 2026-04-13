@@ -9,16 +9,24 @@ const foliateState: {
   lastOnSelectionChanged:
     | ((sel: { text: string; location: string }) => void)
     | null;
+  lastOnBookLoaded: (() => void) | null;
+  lastOnReaderError: ((message: string) => void) | null;
 } = {
   lastOnController: null,
   lastOnSelectionChanged: null,
+  lastOnBookLoaded: null,
+  lastOnReaderError: null,
 };
 
 vi.mock("./FoliateView", () => ({
   FoliateView: (props: {
+    onBookLoaded?: () => void;
+    onReaderError?: (message: string) => void;
     onController?: (c: unknown) => void;
     onSelectionChanged?: (sel: { text: string; location: string }) => void;
   }) => {
+    foliateState.lastOnBookLoaded = props.onBookLoaded ?? null;
+    foliateState.lastOnReaderError = props.onReaderError ?? null;
     foliateState.lastOnController = props.onController ?? null;
     foliateState.lastOnSelectionChanged = props.onSelectionChanged ?? null;
     return <div data-testid="foliate">foliate stub</div>;
@@ -132,6 +140,8 @@ function renderAt(path: string) {
 
 describe("ReaderScreen", () => {
   beforeEach(() => {
+    foliateState.lastOnBookLoaded = null;
+    foliateState.lastOnReaderError = null;
     foliateState.lastOnController = null;
     foliateState.lastOnSelectionChanged = null;
     createHighlightMock.mockClear();
@@ -175,6 +185,24 @@ describe("ReaderScreen", () => {
     });
 
     if (original) mockedOpen.mockImplementation(original);
+  });
+
+  it("shows iframe reader errors reported by FoliateView", async () => {
+    renderAt("/reader/b1");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("foliate")).toBeInTheDocument();
+    });
+
+    act(() => {
+      foliateState.lastOnReaderError?.(
+        "UnsupportedTypeError: File type not supported",
+      );
+    });
+
+    expect(
+      screen.getByText(/UnsupportedTypeError: File type not supported/i),
+    ).toBeInTheDocument();
   });
 
   it("navigates to home when Back button is clicked", async () => {

@@ -7,6 +7,15 @@ interface LocationChangedEvent {
   progress: number;
 }
 
+interface ReaderErrorEvent {
+  type: "readerError";
+  message: string;
+}
+
+interface BookLoadedEvent {
+  type: "bookLoaded";
+}
+
 interface SelectionChangedEvent {
   text: string;
   location: string;
@@ -14,6 +23,8 @@ interface SelectionChangedEvent {
 
 type EventMap = {
   ready: void;
+  bookLoaded: BookLoadedEvent;
+  readerError: ReaderErrorEvent;
   locationChanged: LocationChangedEvent;
   selectionChanged: SelectionChangedEvent;
 };

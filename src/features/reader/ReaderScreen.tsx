@@ -42,6 +42,11 @@ export function ReaderScreen() {
 
   const initialProgress = data?.opened.position?.progress ?? 0;
   const [progress, setProgress] = useState<number>(0);
+  const [readerState, setReaderState] = useState<{
+    bookId: string;
+    loaded: boolean;
+    error: string | null;
+  }>({ bookId, loaded: false, error: null });
   const [selection, setSelection] = useState<Selection | null>(null);
   const [notebookOpen, setNotebookOpen] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
@@ -70,6 +75,21 @@ export function ReaderScreen() {
   const handleSelectionChanged = useCallback((sel: Selection) => {
     setSelection(sel);
   }, []);
+
+  const handleReaderLoaded = useCallback(() => {
+    setReaderState({ bookId, loaded: true, error: null });
+  }, [bookId]);
+
+  const handleReaderError = useCallback(
+    (message: string) => {
+      setReaderState({ bookId, loaded: false, error: message });
+    },
+    [bookId],
+  );
+
+  const readerLoaded =
+    readerState.bookId === bookId ? readerState.loaded : false;
+  const readerError = readerState.bookId === bookId ? readerState.error : null;
 
   const handlePickColor = useCallback(
     (color: HighlightColor) => {
@@ -145,11 +165,13 @@ export function ReaderScreen() {
         onToggleNotebook={() => setNotebookOpen((v) => !v)}
         onToggleSettings={() => setSettingsOpen((v) => !v)}
       />
-      <main className="reader-screen__view" style={{ position: "relative" }}>
+      <main className="reader-screen__view">
         <FoliateView
           bytes={bytes}
           format={book.format}
           initialLocation={position?.location ?? null}
+          onBookLoaded={handleReaderLoaded}
+          onReaderError={handleReaderError}
           onLocationChanged={handleLocationChanged}
           onController={(c) => {
             controllerRef.current = c;
@@ -157,6 +179,19 @@ export function ReaderScreen() {
           onSelectionChanged={handleSelectionChanged}
           settings={settings ?? null}
         />
+        {!readerLoaded && !readerError ? (
+          <div className="reader-screen__overlay" role="status">
+            Opening book…
+          </div>
+        ) : null}
+        {readerError ? (
+          <div
+            className="reader-screen__overlay reader-screen__overlay--error"
+            role="alert"
+          >
+            {readerError}
+          </div>
+        ) : null}
         <SelectionPopover
           selection={selection}
           onHighlight={handlePickColor}

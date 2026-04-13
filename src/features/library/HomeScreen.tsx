@@ -16,27 +16,24 @@ export function HomeScreen() {
   };
 
   return (
-    <div style={{ minHeight: "100vh" }}>
-      <header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "16px 24px",
-          borderBottom: "1px solid #eee",
-        }}
-      >
-        <h1 style={{ margin: 0, fontSize: 18 }}>Epub Reader</h1>
-        <button type="button" onClick={handleImport} style={{ padding: "8px 14px" }}>
+    <div className="home-screen">
+      <header className="home-screen__header">
+        <div>
+          <p className="home-screen__eyebrow">Stage 1 Reader</p>
+          <h1>Library</h1>
+        </div>
+        <button type="button" onClick={handleImport} className="button button--primary">
           Open a book
         </button>
       </header>
-      <StatsWidget today={today} />
-      {isLoading ? (
-        <div style={{ padding: 24 }}>Loading…</div>
-      ) : (
-        <RecentGrid books={books} onOpen={(id) => navigate(`/reader/${id}`)} />
-      )}
+      <main className="home-screen__main">
+        <StatsWidget today={today} />
+        {isLoading ? (
+          <div className="home-screen__state">Loading library…</div>
+        ) : (
+          <RecentGrid books={books} onOpen={(id) => navigate(`/reader/${id}`)} />
+        )}
+      </main>
     </div>
   );
 }

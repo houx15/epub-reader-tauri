@@ -22,16 +22,43 @@
         if (!msg || !msg.type) return;
         if (msg.type === "loadBook") {
           currentFormat = msg.format;
-          const blob = new Blob([msg.bytes]);
-          blob.name = `book.${msg.format}`;
-          await view.open(blob);
-          parent.postMessage({ type: "ready" }, "*");
+          let bookLoadedSent = false;
+          const markLoaded = () => {
+            if (bookLoadedSent) return;
+            bookLoadedSent = true;
+            parent.postMessage({ type: "bookLoaded" }, "*");
+          };
+          view.addEventListener("load", markLoaded);
+          try {
+            const mimeByFormat = {
+              epub: "application/epub+zip",
+              pdf: "application/pdf",
+              txt: "text/plain",
+            };
+            const filename = `book.${msg.format}`;
+            const mime = mimeByFormat[msg.format] || "application/octet-stream";
+            const blob = new Blob([msg.bytes], { type: mime });
+            const file =
+              typeof File === "function"
+                ? new File([blob], filename, { type: mime })
+                : Object.assign(blob, { name: filename });
+
+            await view.open(file);
+            markLoaded();
+            parent.postMessage({ type: "ready" }, "*");
+          } catch (error) {
+            const message =
+              error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+            parent.postMessage({ type: "readerError", message }, "*");
+          } finally {
+            view.removeEventListener("load", markLoaded);
+          }
         } else if (msg.type === "goToLocation" && msg.location) {
           await view.goTo(msg.location);
         } else if (msg.type === "nextPage") {
-          view.next();
+          view.next?.();
         } else if (msg.type === "prevPage") {
-          view.prev();
+          view.prev?.();
         } else if (msg.type === "applySettings") {
           const s = msg.payload;
           if (!s) return;
