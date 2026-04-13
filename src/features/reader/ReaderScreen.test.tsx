@@ -156,7 +156,9 @@ describe("ReaderScreen", () => {
     });
 
     expect(screen.getByText("Test Title")).toBeInTheDocument();
-    expect(screen.getByText("42%")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("42%")).toBeInTheDocument();
+    });
   });
 
   it("renders Loading while the query is pending", async () => {

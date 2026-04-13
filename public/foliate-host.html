@@ -28,7 +28,6 @@
             bookLoadedSent = true;
             parent.postMessage({ type: "bookLoaded" }, "*");
           };
-          view.addEventListener("load", markLoaded);
           try {
             const mimeByFormat = {
               epub: "application/epub+zip",
@@ -44,21 +43,20 @@
                 : Object.assign(blob, { name: filename });
 
             await view.open(file);
-            markLoaded();
+            await view.next?.();
             parent.postMessage({ type: "ready" }, "*");
+            markLoaded();
           } catch (error) {
             const message =
               error instanceof Error ? `${error.name}: ${error.message}` : String(error);
             parent.postMessage({ type: "readerError", message }, "*");
-          } finally {
-            view.removeEventListener("load", markLoaded);
           }
         } else if (msg.type === "goToLocation" && msg.location) {
           await view.goTo(msg.location);
         } else if (msg.type === "nextPage") {
-          view.next?.();
+          await view.next?.();
         } else if (msg.type === "prevPage") {
-          view.prev?.();
+          await view.prev?.();
         } else if (msg.type === "applySettings") {
           const s = msg.payload;
           if (!s) return;
@@ -88,11 +86,12 @@
       });
 
       view.addEventListener("relocate", (e) => {
+        const fraction = Number.isFinite(e.detail.fraction) ? e.detail.fraction : 0;
         parent.postMessage(
           {
             type: "locationChanged",
             location: e.detail.cfi || String(e.detail.fraction ?? 0),
-            progress: e.detail.fraction ?? 0,
+            progress: fraction,
           },
           "*"
         );
