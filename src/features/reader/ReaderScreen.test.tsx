@@ -52,7 +52,9 @@ vi.mock("../../ipc/reading", () => ({
   getPosition: vi.fn(() => Promise.resolve(null)),
 }));
 
-const setSettingMock = vi.fn(async () => undefined);
+const setSettingMock = vi.fn(
+  async (_bookId: string | null, _key: string, _value: string) => undefined,
+);
 vi.mock("../../ipc/settings", () => ({
   getSettings: vi.fn(async () => ({
     fontFamily: "serif",
