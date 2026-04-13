@@ -44,8 +44,8 @@ pub fn create_highlight(db: &Db, input: NewHighlight) -> AppResult<Highlight> {
     let now = now_ms();
     db.conn().execute(
         "INSERT INTO highlights (id, book_id, location, text, color, note_id, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, NULL, ?6, ?6)",
-        params![id, input.book_id, input.location, input.text, input.color, now],
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)",
+        params![id, input.book_id, input.location, input.text, input.color, input.note_id, now],
     )?;
     get_highlight(db, &id)?.ok_or_else(|| AppError::NotFound(id))
 }

@@ -52,6 +52,7 @@ export interface NewHighlight {
   location: string;
   text: string;
   color: HighlightColor;
+  noteId?: string | null;
 }
 
 // Rust's NoteIdUpdate enum uses #[serde(rename_all = "camelCase")], so

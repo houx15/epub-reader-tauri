@@ -97,7 +97,6 @@ export function ReaderScreen() {
             location: sel.location,
             text: sel.text,
             color: "yellow",
-            // @ts-expect-error noteId optionally accepted on extended payload
             noteId: note.id,
           });
         },

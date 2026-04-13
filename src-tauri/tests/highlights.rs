@@ -22,6 +22,7 @@ fn create_and_list_highlights() {
             location: "loc1".into(),
             text: "hello".into(),
             color: "yellow".into(),
+            note_id: None,
         },
     )
     .unwrap();
@@ -46,6 +47,7 @@ fn create_rejects_empty_text_and_location() {
             location: "loc".into(),
             text: "".into(),
             color: "yellow".into(),
+            note_id: None,
         },
     );
     assert!(bad_text.is_err());
@@ -56,6 +58,7 @@ fn create_rejects_empty_text_and_location() {
             location: "".into(),
             text: "text".into(),
             color: "yellow".into(),
+            note_id: None,
         },
     );
     assert!(bad_loc.is_err());
@@ -72,6 +75,7 @@ fn create_rejects_invalid_color() {
             location: "loc".into(),
             text: "text".into(),
             color: "purple".into(),
+            note_id: None,
         },
     );
     assert!(res.is_err());
@@ -88,6 +92,7 @@ fn update_changes_color() {
             location: "loc".into(),
             text: "text".into(),
             color: "yellow".into(),
+            note_id: None,
         },
     )
     .unwrap();
@@ -114,6 +119,7 @@ fn update_can_set_and_clear_note_id() {
             location: "loc".into(),
             text: "text".into(),
             color: "yellow".into(),
+            note_id: None,
         },
     )
     .unwrap();
@@ -159,12 +165,38 @@ fn delete_removes_and_missing_errors() {
             location: "loc".into(),
             text: "text".into(),
             color: "yellow".into(),
+            note_id: None,
         },
     )
     .unwrap();
     highlights::delete_highlight(&c.db, &h.id).unwrap();
     assert_eq!(highlights::list_highlights(&c.db, &book_id).unwrap().len(), 0);
     assert!(highlights::delete_highlight(&c.db, "nope").is_err());
+}
+
+#[test]
+fn create_with_note_id_links_to_note() {
+    let mut c = ctx();
+    let book_id = seed_book(&mut c);
+    c.db.conn()
+        .execute(
+            "INSERT INTO notes (id, book_id, content_json, content_md, created_at, updated_at)
+             VALUES ('n1', ?1, '{}', '', 0, 0)",
+            rusqlite::params![book_id],
+        )
+        .unwrap();
+    let h = highlights::create_highlight(
+        &c.db,
+        NewHighlight {
+            book_id: book_id.clone(),
+            location: "loc".into(),
+            text: "t".into(),
+            color: "yellow".into(),
+            note_id: Some("n1".into()),
+        },
+    )
+    .unwrap();
+    assert_eq!(h.note_id.as_deref(), Some("n1"));
 }
 
 #[test]
@@ -177,6 +209,7 @@ fn create_rejects_unknown_book() {
             location: "loc".into(),
             text: "text".into(),
             color: "yellow".into(),
+            note_id: None,
         },
     );
     assert!(res.is_err());

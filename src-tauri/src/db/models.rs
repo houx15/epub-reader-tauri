@@ -72,6 +72,8 @@ pub struct NewHighlight {
     pub location: String,
     pub text: String,
     pub color: String,
+    #[serde(default)]
+    pub note_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
