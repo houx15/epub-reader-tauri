@@ -2,11 +2,13 @@ import { useNavigate } from "react-router-dom";
 import { RecentGrid } from "./RecentGrid";
 import { useRecentBooks } from "./useRecentBooks";
 import { useImportBook } from "./useImportBook";
+import { StatsWidget } from "./StatsWidget";
 
 export function HomeScreen() {
   const navigate = useNavigate();
   const { data: books = [], isLoading } = useRecentBooks();
   const { pickAndImport } = useImportBook();
+  const today = new Date().toISOString().slice(0, 10);
 
   const handleImport = async () => {
     const id = await pickAndImport();
@@ -29,6 +31,7 @@ export function HomeScreen() {
           Open a book
         </button>
       </header>
+      <StatsWidget today={today} />
       {isLoading ? (
         <div style={{ padding: 24 }}>Loading…</div>
       ) : (

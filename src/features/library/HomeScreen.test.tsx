@@ -13,6 +13,11 @@ vi.mock("../../ipc/library", () => ({
 vi.mock("../../ipc/files", () => ({
   pickBookFile: vi.fn().mockResolvedValue(null),
 }));
+vi.mock("../../ipc/stats", () => ({
+  getReadingStats: vi
+    .fn()
+    .mockResolvedValue({ totalSeconds: 1800, daysRead: 3, last7: [] }),
+}));
 
 import { HomeScreen } from "./HomeScreen";
 
@@ -39,6 +44,12 @@ describe("HomeScreen", () => {
   it("has an Open a book button", () => {
     renderHome();
     expect(screen.getByRole("button", { name: /open a book/i })).toBeInTheDocument();
+  });
+
+  it("renders the stats widget totals", async () => {
+    renderHome();
+    expect(await screen.findByText(/30 min/i)).toBeInTheDocument();
+    expect(screen.getByText(/3 days/i)).toBeInTheDocument();
   });
 
   it("navigates to reader when a card is clicked", async () => {
