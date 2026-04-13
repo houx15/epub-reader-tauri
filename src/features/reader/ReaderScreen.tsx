@@ -42,6 +42,8 @@ export function ReaderScreen() {
 
   const initialProgress = data?.opened.position?.progress ?? 0;
   const [progress, setProgress] = useState<number>(0);
+  const [readerLoaded, setReaderLoaded] = useState<boolean>(false);
+  const [readerError, setReaderError] = useState<string | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [notebookOpen, setNotebookOpen] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
@@ -50,6 +52,11 @@ export function ReaderScreen() {
   useEffect(() => {
     setProgress(initialProgress);
   }, [initialProgress]);
+
+  useEffect(() => {
+    setReaderLoaded(false);
+    setReaderError(null);
+  }, [bookId]);
 
   const { onLocation } = useReadingPosition(bookId);
   const { markActive } = useReadingTimer(bookId);
@@ -150,6 +157,8 @@ export function ReaderScreen() {
           bytes={bytes}
           format={book.format}
           initialLocation={position?.location ?? null}
+          onBookLoaded={() => setReaderLoaded(true)}
+          onReaderError={(message) => setReaderError(message)}
           onLocationChanged={handleLocationChanged}
           onController={(c) => {
             controllerRef.current = c;
@@ -157,6 +166,19 @@ export function ReaderScreen() {
           onSelectionChanged={handleSelectionChanged}
           settings={settings ?? null}
         />
+        {!readerLoaded && !readerError ? (
+          <div className="reader-screen__overlay" role="status">
+            Opening book…
+          </div>
+        ) : null}
+        {readerError ? (
+          <div
+            className="reader-screen__overlay reader-screen__overlay--error"
+            role="alert"
+          >
+            {readerError}
+          </div>
+        ) : null}
         <SelectionPopover
           selection={selection}
           onHighlight={handlePickColor}
