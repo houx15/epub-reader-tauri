@@ -52,4 +52,41 @@ describe("FoliateBridge", () => {
     );
     bridge.dispose();
   });
+
+  it("calls handler when iframe posts bookLoaded", () => {
+    const iframe = { contentWindow: { postMessage: vi.fn() } } as unknown as HTMLIFrameElement;
+    const bridge = new FoliateBridge(iframe);
+    const onBookLoaded = vi.fn();
+
+    bridge.on("bookLoaded", onBookLoaded);
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: { type: "bookLoaded" },
+      }),
+    );
+
+    expect(onBookLoaded).toHaveBeenCalledWith(expect.objectContaining({ type: "bookLoaded" }));
+    bridge.dispose();
+  });
+
+  it("calls handler when iframe posts readerError", () => {
+    const iframe = { contentWindow: { postMessage: vi.fn() } } as unknown as HTMLIFrameElement;
+    const bridge = new FoliateBridge(iframe);
+    const onReaderError = vi.fn();
+
+    bridge.on("readerError", onReaderError);
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: { type: "readerError", message: "UnsupportedTypeError: File type not supported" },
+      }),
+    );
+
+    expect(onReaderError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "readerError",
+        message: "UnsupportedTypeError: File type not supported",
+      }),
+    );
+    bridge.dispose();
+  });
 });
