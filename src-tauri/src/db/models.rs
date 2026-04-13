@@ -109,3 +109,18 @@ pub struct NoteInput {
     pub content_json: String,
     pub content_md: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct DaySeconds {
+    pub day: String,
+    pub seconds: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ReadingStats {
+    pub total_seconds: i64,
+    pub days_read: i64,
+    pub last7: Vec<DaySeconds>,
+}
