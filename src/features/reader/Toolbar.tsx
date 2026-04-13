@@ -2,9 +2,15 @@ interface ToolbarProps {
   title: string;
   author: string | null;
   onBack: () => void;
+  onToggleNotebook?: () => void;
 }
 
-export function Toolbar({ title, author, onBack }: ToolbarProps) {
+export function Toolbar({
+  title,
+  author,
+  onBack,
+  onToggleNotebook,
+}: ToolbarProps) {
   return (
     <header className="reader-toolbar">
       <button type="button" onClick={onBack} aria-label="Back">
@@ -16,6 +22,15 @@ export function Toolbar({ title, author, onBack }: ToolbarProps) {
           <div className="reader-toolbar__author">{author}</div>
         ) : null}
       </div>
+      {onToggleNotebook ? (
+        <button
+          type="button"
+          onClick={onToggleNotebook}
+          aria-label="Notebook"
+        >
+          Notebook
+        </button>
+      ) : null}
     </header>
   );
 }

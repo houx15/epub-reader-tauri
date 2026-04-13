@@ -1,17 +1,26 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const foliateState: { lastOnController: ((c: unknown) => void) | null } = {
+const foliateState: {
+  lastOnController: ((c: unknown) => void) | null;
+  lastOnSelectionChanged:
+    | ((sel: { text: string; location: string }) => void)
+    | null;
+} = {
   lastOnController: null,
+  lastOnSelectionChanged: null,
 };
 
 vi.mock("./FoliateView", () => ({
   FoliateView: (props: {
     onController?: (c: unknown) => void;
+    onSelectionChanged?: (sel: { text: string; location: string }) => void;
   }) => {
     foliateState.lastOnController = props.onController ?? null;
+    foliateState.lastOnSelectionChanged = props.onSelectionChanged ?? null;
     return <div data-testid="foliate">foliate stub</div>;
   },
 }));
@@ -43,6 +52,48 @@ vi.mock("../../ipc/reading", () => ({
   getPosition: vi.fn(() => Promise.resolve(null)),
 }));
 
+const createHighlightMock = vi.fn(async (input: unknown) => ({
+  id: "h-new",
+  bookId: "b1",
+  location: "loc",
+  text: "hello",
+  color: "yellow",
+  noteId: null,
+  createdAt: 0,
+  updatedAt: 0,
+  ...((input as object) ?? {}),
+}));
+
+vi.mock("../../ipc/highlights", () => ({
+  listHighlights: vi.fn(async () => []),
+  createHighlight: (input: unknown) => createHighlightMock(input),
+  updateHighlight: vi.fn(),
+  deleteHighlight: vi.fn(),
+}));
+
+vi.mock("../../ipc/notes", () => ({
+  listNotes: vi.fn(async () => []),
+  upsertNote: vi.fn(async (input: unknown) => ({
+    id: "n-new",
+    bookId: "b1",
+    contentJson: "{}",
+    contentMd: "",
+    createdAt: 0,
+    updatedAt: 0,
+    ...((input as object) ?? {}),
+  })),
+  deleteNote: vi.fn(async () => undefined),
+  exportNotesMarkdown: vi.fn(async () => ""),
+  importNotesMarkdown: vi.fn(async () => []),
+}));
+
+// Stub NoteEditor so NotebookPanel doesn't pull in Tiptap when rendered
+vi.mock("../notebook/NoteEditor", () => ({
+  NoteEditor: ({ initialMarkdown }: { initialMarkdown: string }) => (
+    <div data-testid="editor-stub">{initialMarkdown}</div>
+  ),
+}));
+
 import { openBook } from "../../ipc/library";
 import { ReaderScreen } from "./ReaderScreen";
 
@@ -65,6 +116,8 @@ function renderAt(path: string) {
 describe("ReaderScreen", () => {
   beforeEach(() => {
     foliateState.lastOnController = null;
+    foliateState.lastOnSelectionChanged = null;
+    createHighlightMock.mockClear();
   });
 
   it("renders foliate, title, and initial progress", async () => {
@@ -138,5 +191,51 @@ describe("ReaderScreen", () => {
 
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(prevPage).toHaveBeenCalledTimes(1);
+  });
+
+  it("picking a color creates a highlight", async () => {
+    renderAt("/reader/b1");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("foliate")).toBeInTheDocument();
+    });
+
+    expect(foliateState.lastOnSelectionChanged).toBeTruthy();
+
+    act(() => {
+      foliateState.lastOnSelectionChanged?.({
+        text: "hello",
+        location: "loc",
+      });
+    });
+
+    const yellow = await screen.findByRole("button", { name: /yellow/i });
+    await userEvent.click(yellow);
+
+    await waitFor(() => {
+      expect(createHighlightMock).toHaveBeenCalledTimes(1);
+    });
+    expect(createHighlightMock).toHaveBeenCalledWith({
+      bookId: "b1",
+      location: "loc",
+      text: "hello",
+      color: "yellow",
+    });
+  });
+
+  it("notebook button toggles NotebookPanel visibility", async () => {
+    renderAt("/reader/b1");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("foliate")).toBeInTheDocument();
+    });
+
+    expect(screen.queryByRole("complementary", { name: /notebook/i })).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: /notebook/i }));
+
+    expect(
+      await screen.findByRole("complementary", { name: /notebook/i }),
+    ).toBeInTheDocument();
   });
 });

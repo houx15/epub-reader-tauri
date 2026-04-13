@@ -13,6 +13,7 @@ interface Props {
   onLocationChanged: (loc: string, progress: number) => void;
   onReady?: () => void;
   onController?: (controller: FoliateController) => void;
+  onSelectionChanged?: (sel: { text: string; location: string }) => void;
 }
 
 export function FoliateView({
@@ -22,6 +23,7 @@ export function FoliateView({
   onLocationChanged,
   onReady,
   onController,
+  onSelectionChanged,
 }: Props) {
   const ref = useRef<HTMLIFrameElement | null>(null);
   const bridgeRef = useRef<FoliateBridge | null>(null);
@@ -43,8 +45,12 @@ export function FoliateView({
     const handleLoc = ({ location, progress }: { location: string; progress: number }) =>
       onLocationChanged(location, progress);
 
+    const handleSel = (sel: { text: string; location: string }) =>
+      onSelectionChanged?.({ text: sel.text, location: sel.location });
+
     bridge.on("ready", handleReady);
     bridge.on("locationChanged", handleLoc);
+    bridge.on("selectionChanged", handleSel);
 
     const onLoad = () => bridge.loadBook(bytes, format);
     iframe.addEventListener("load", onLoad);

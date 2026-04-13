@@ -3,12 +3,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { readBookBytes } from "../../ipc/files";
 import { openBook } from "../../ipc/library";
+import type { HighlightColor } from "../../ipc/types";
+import { NotebookPanel } from "../notebook/NotebookPanel";
+import { useCreateHighlight } from "../notebook/useHighlights";
+import { useUpsertNote } from "../notebook/useNotes";
 import { FoliateView, type FoliateController } from "./FoliateView";
+import { SelectionPopover } from "./SelectionPopover";
 import { StatusBar } from "./StatusBar";
 import { Toolbar } from "./Toolbar";
 import { useKeyboardNav } from "./useKeyboardNav";
 import { useReadingPosition } from "./useReadingPosition";
 import { useReadingTimer } from "./useReadingTimer";
+
+interface Selection {
+  text: string;
+  location: string;
+}
 
 export function ReaderScreen() {
   const { id } = useParams<{ id: string }>();
@@ -30,6 +40,8 @@ export function ReaderScreen() {
 
   const initialProgress = data?.opened.position?.progress ?? 0;
   const [progress, setProgress] = useState<number>(0);
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [notebookOpen, setNotebookOpen] = useState<boolean>(false);
 
   useEffect(() => {
     setProgress(initialProgress);
@@ -39,6 +51,9 @@ export function ReaderScreen() {
   const { markActive } = useReadingTimer(bookId);
   const controllerRef = useRef<FoliateController | null>(null);
 
+  const createHighlight = useCreateHighlight(bookId);
+  const upsertNote = useUpsertNote(bookId);
+
   const handleLocationChanged = useCallback(
     (location: string, prog: number) => {
       setProgress(prog);
@@ -47,6 +62,46 @@ export function ReaderScreen() {
     },
     [onLocation, markActive],
   );
+
+  const handleSelectionChanged = useCallback((sel: Selection) => {
+    setSelection(sel);
+  }, []);
+
+  const handlePickColor = useCallback(
+    (color: HighlightColor) => {
+      if (!selection) return;
+      createHighlight.mutate({
+        bookId,
+        location: selection.location,
+        text: selection.text,
+        color,
+      });
+      setSelection(null);
+    },
+    [bookId, createHighlight, selection],
+  );
+
+  const handleAddNote = useCallback(() => {
+    if (!selection) return;
+    const sel = selection;
+    upsertNote.mutate(
+      { bookId, contentJson: "{}", contentMd: "" },
+      {
+        onSuccess: (note) => {
+          createHighlight.mutate({
+            bookId,
+            location: sel.location,
+            text: sel.text,
+            color: "yellow",
+            // @ts-expect-error noteId optionally accepted on extended payload
+            noteId: note.id,
+          });
+        },
+      },
+    );
+    setSelection(null);
+    setNotebookOpen(true);
+  }, [bookId, createHighlight, selection, upsertNote]);
 
   useKeyboardNav({
     onNext: () => {
@@ -80,8 +135,13 @@ export function ReaderScreen() {
 
   return (
     <div className="reader-screen">
-      <Toolbar title={book.title} author={book.author} onBack={handleBack} />
-      <main className="reader-screen__view">
+      <Toolbar
+        title={book.title}
+        author={book.author}
+        onBack={handleBack}
+        onToggleNotebook={() => setNotebookOpen((v) => !v)}
+      />
+      <main className="reader-screen__view" style={{ position: "relative" }}>
         <FoliateView
           bytes={bytes}
           format={book.format}
@@ -90,7 +150,20 @@ export function ReaderScreen() {
           onController={(c) => {
             controllerRef.current = c;
           }}
+          onSelectionChanged={handleSelectionChanged}
         />
+        <SelectionPopover
+          selection={selection}
+          onHighlight={handlePickColor}
+          onAddNote={handleAddNote}
+          onDismiss={() => setSelection(null)}
+        />
+        {notebookOpen ? (
+          <NotebookPanel
+            bookId={bookId}
+            onClose={() => setNotebookOpen(false)}
+          />
+        ) : null}
       </main>
       <StatusBar progress={progress} />
     </div>
