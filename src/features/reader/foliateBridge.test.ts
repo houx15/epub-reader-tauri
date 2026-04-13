@@ -10,7 +10,7 @@ describe("FoliateBridge", () => {
     bridge.loadBook(bytes, "epub");
     expect(post).toHaveBeenCalledWith(
       expect.objectContaining({ type: "loadBook", format: "epub" }),
-      "*"
+      "*",
     );
     expect(post.mock.calls[0][0].bytes).toBeInstanceOf(Uint8Array);
     bridge.dispose();
