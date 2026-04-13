@@ -33,3 +33,50 @@ export interface OpenedBook {
   book: Book;
   position: ReadingPosition | null;
 }
+
+export type HighlightColor = "yellow" | "green" | "blue" | "pink" | "underline";
+
+export interface Highlight {
+  id: string;
+  bookId: string;
+  location: string;
+  text: string;
+  color: HighlightColor;
+  noteId: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface NewHighlight {
+  bookId: string;
+  location: string;
+  text: string;
+  color: HighlightColor;
+}
+
+// Rust's NoteIdUpdate enum uses #[serde(rename_all = "camelCase")], so
+// the tag values are lowercase. Keep these in sync with Rust.
+export type NoteIdUpdate =
+  | { op: "set"; value: string }
+  | { op: "clear" };
+
+export interface HighlightPatch {
+  color?: HighlightColor;
+  noteId?: NoteIdUpdate;
+}
+
+export interface Note {
+  id: string;
+  bookId: string;
+  contentJson: string;
+  contentMd: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface NoteInput {
+  id?: string;
+  bookId: string;
+  contentJson: string;
+  contentMd: string;
+}
