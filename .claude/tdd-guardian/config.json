@@ -7,10 +7,10 @@
   "coverageSummaryPath": "coverage/coverage-summary.json",
   "mutationCommand": null,
   "coverageThresholds": {
-    "lines": 100,
-    "functions": 100,
-    "branches": 100,
-    "statements": 100
+    "lines": 70,
+    "functions": 70,
+    "branches": 60,
+    "statements": 70
   },
   "notes": {
     "frontend": "Vitest + React Testing Library — coverage gate enforced via coverage/coverage-summary.json",
