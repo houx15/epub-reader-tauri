@@ -10,6 +10,8 @@ export default defineConfig({
     exclude: [
       "**/node_modules/**",
       "**/dist/**",
+      ".pnpm-store/**",
+      ".worktrees/**",
       "reference/**",
       "tests/e2e/**",
     ],
