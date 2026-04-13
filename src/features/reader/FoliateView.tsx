@@ -12,6 +12,8 @@ interface Props {
   format: Format;
   initialLocation: string | null;
   onLocationChanged: (loc: string, progress: number) => void;
+  onBookLoaded?: () => void;
+  onReaderError?: (message: string) => void;
   onReady?: () => void;
   onController?: (controller: FoliateController) => void;
   onSelectionChanged?: (sel: { text: string; location: string }) => void;
@@ -23,6 +25,8 @@ export function FoliateView({
   format,
   initialLocation,
   onLocationChanged,
+  onBookLoaded,
+  onReaderError,
   onReady,
   onController,
   onSelectionChanged,
@@ -31,11 +35,21 @@ export function FoliateView({
   const ref = useRef<HTMLIFrameElement | null>(null);
   const bridgeRef = useRef<FoliateBridge | null>(null);
   const settingsRef = useRef<Settings | null>(settings ?? null);
+  const onBookLoadedRef = useRef<Props["onBookLoaded"]>(onBookLoaded);
+  const onReaderErrorRef = useRef<Props["onReaderError"]>(onReaderError);
 
   useEffect(() => {
     settingsRef.current = settings ?? null;
     if (settings) bridgeRef.current?.applySettings(settings);
   }, [settings]);
+
+  useEffect(() => {
+    onBookLoadedRef.current = onBookLoaded;
+  }, [onBookLoaded]);
+
+  useEffect(() => {
+    onReaderErrorRef.current = onReaderError;
+  }, [onReaderError]);
 
   useEffect(() => {
     const iframe = ref.current;
@@ -54,11 +68,16 @@ export function FoliateView({
     };
     const handleLoc = ({ location, progress }: { location: string; progress: number }) =>
       onLocationChanged(location, progress);
+    const handleBookLoaded = () => onBookLoadedRef.current?.();
+    const handleReaderError = ({ message }: { message: string }) =>
+      onReaderErrorRef.current?.(message);
 
     const handleSel = (sel: { text: string; location: string }) =>
       onSelectionChanged?.({ text: sel.text, location: sel.location });
 
     bridge.on("ready", handleReady);
+    bridge.on("bookLoaded", handleBookLoaded);
+    bridge.on("readerError", handleReaderError);
     bridge.on("locationChanged", handleLoc);
     bridge.on("selectionChanged", handleSel);
 
