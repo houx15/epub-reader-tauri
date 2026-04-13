@@ -51,3 +51,41 @@ pub struct ParsedMetadata {
     pub cover_ext: Option<String>,
     pub format: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Highlight {
+    pub id: String,
+    pub book_id: String,
+    pub location: String,
+    pub text: String,
+    pub color: String,
+    pub note_id: Option<String>,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NewHighlight {
+    pub book_id: String,
+    pub location: String,
+    pub text: String,
+    pub color: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct HighlightPatch {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note_id: Option<NoteIdUpdate>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", tag = "op", content = "value")]
+pub enum NoteIdUpdate {
+    Set(String),
+    Clear,
+}
