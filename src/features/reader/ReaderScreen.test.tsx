@@ -52,6 +52,21 @@ vi.mock("../../ipc/reading", () => ({
   getPosition: vi.fn(() => Promise.resolve(null)),
 }));
 
+const setSettingMock = vi.fn(async () => undefined);
+vi.mock("../../ipc/settings", () => ({
+  getSettings: vi.fn(async () => ({
+    fontFamily: "serif",
+    fontSize: 18,
+    lineHeight: 1.5,
+    margin: 16,
+    justify: true,
+    cjkSpacing: false,
+    theme: "light",
+  })),
+  setSetting: (bookId: string | null, key: string, value: string) =>
+    setSettingMock(bookId, key, value),
+}));
+
 const createHighlightMock = vi.fn(async (input: unknown) => ({
   id: "h-new",
   bookId: "b1",
@@ -118,6 +133,7 @@ describe("ReaderScreen", () => {
     foliateState.lastOnController = null;
     foliateState.lastOnSelectionChanged = null;
     createHighlightMock.mockClear();
+    setSettingMock.mockClear();
   });
 
   it("renders foliate, title, and initial progress", async () => {
@@ -237,5 +253,22 @@ describe("ReaderScreen", () => {
     expect(
       await screen.findByRole("complementary", { name: /notebook/i }),
     ).toBeInTheDocument();
+  });
+
+  it("opens settings panel and applies theme change", async () => {
+    renderAt("/reader/b1");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("foliate")).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole("button", { name: /settings/i }));
+
+    const darkBtn = await screen.findByRole("button", { name: /^dark$/i });
+    await userEvent.click(darkBtn);
+
+    await waitFor(() => {
+      expect(setSettingMock).toHaveBeenCalledWith("b1", "theme", "dark");
+    });
   });
 });

@@ -8,12 +8,14 @@ import { NotebookPanel } from "../notebook/NotebookPanel";
 import { useCreateHighlight } from "../notebook/useHighlights";
 import { useUpsertNote } from "../notebook/useNotes";
 import { FoliateView, type FoliateController } from "./FoliateView";
+import { ReaderSettingsPanel } from "./ReaderSettingsPanel";
 import { SelectionPopover } from "./SelectionPopover";
 import { StatusBar } from "./StatusBar";
 import { Toolbar } from "./Toolbar";
 import { useKeyboardNav } from "./useKeyboardNav";
 import { useReadingPosition } from "./useReadingPosition";
 import { useReadingTimer } from "./useReadingTimer";
+import { useSettings } from "./useSettings";
 
 interface Selection {
   text: string;
@@ -42,6 +44,8 @@ export function ReaderScreen() {
   const [progress, setProgress] = useState<number>(0);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [notebookOpen, setNotebookOpen] = useState<boolean>(false);
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
+  const { settings, update: updateSetting } = useSettings(bookId);
 
   useEffect(() => {
     setProgress(initialProgress);
@@ -140,6 +144,7 @@ export function ReaderScreen() {
         author={book.author}
         onBack={handleBack}
         onToggleNotebook={() => setNotebookOpen((v) => !v)}
+        onToggleSettings={() => setSettingsOpen((v) => !v)}
       />
       <main className="reader-screen__view" style={{ position: "relative" }}>
         <FoliateView
@@ -151,6 +156,7 @@ export function ReaderScreen() {
             controllerRef.current = c;
           }}
           onSelectionChanged={handleSelectionChanged}
+          settings={settings ?? null}
         />
         <SelectionPopover
           selection={selection}
@@ -162,6 +168,13 @@ export function ReaderScreen() {
           <NotebookPanel
             bookId={bookId}
             onClose={() => setNotebookOpen(false)}
+          />
+        ) : null}
+        {settingsOpen && settings ? (
+          <ReaderSettingsPanel
+            settings={settings}
+            onChange={(field, value) => updateSetting(field, value)}
+            onClose={() => setSettingsOpen(false)}
           />
         ) : null}
       </main>
