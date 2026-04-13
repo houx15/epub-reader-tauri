@@ -46,3 +46,27 @@ fn save_position_rejects_unknown_book() {
         other => panic!("wrong variant: {other:?}"),
     }
 }
+
+#[test]
+fn log_reading_time_accumulates_per_day() {
+    let mut c = ctx();
+    let id = seed_book(&mut c);
+    reading::log_reading_time(&c.db, &id, 30).unwrap();
+    reading::log_reading_time(&c.db, &id, 45).unwrap();
+    let total: i64 = c
+        .db
+        .conn()
+        .query_row(
+            "SELECT seconds_read FROM reading_sessions WHERE book_id = ?1",
+            rusqlite::params![&id],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(total, 75);
+}
+
+#[test]
+fn log_reading_time_unknown_book_errors() {
+    let c = ctx();
+    assert!(reading::log_reading_time(&c.db, "nope", 10).is_err());
+}
