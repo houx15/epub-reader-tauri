@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>foliate host</title>
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; background: #fafaf7; }
+      #view { height: 100vh; }
+    </style>
+  </head>
+  <body>
+    <foliate-view id="view"></foliate-view>
+    <script type="module">
+      import "./foliate-js/view.js";
+      const view = document.getElementById("view");
+      let currentFormat = null;
+
+      window.addEventListener("message", async (e) => {
+        const msg = e.data;
+        if (!msg || !msg.type) return;
+        if (msg.type === "loadBook") {
+          currentFormat = msg.format;
+          const blob = new Blob([msg.bytes]);
+          blob.name = `book.${msg.format}`;
+          await view.open(blob);
+          parent.postMessage({ type: "ready" }, "*");
+        } else if (msg.type === "goToLocation" && msg.location) {
+          await view.goTo(msg.location);
+        } else if (msg.type === "nextPage") {
+          view.next();
+        } else if (msg.type === "prevPage") {
+          view.prev();
+        }
+      });
+
+      view.addEventListener("relocate", (e) => {
+        parent.postMessage(
+          {
+            type: "locationChanged",
+            location: e.detail.cfi || String(e.detail.fraction ?? 0),
+            progress: e.detail.fraction ?? 0,
+          },
+          "*"
+        );
+      });
+
+      document.addEventListener("selectionchange", () => {
+        const sel = document.getSelection();
+        const text = sel?.toString() ?? "";
+        if (text) {
+          parent.postMessage(
+            { type: "selectionChanged", text, location: "" },
+            "*"
+          );
+        }
+      });
+    </script>
+  </body>
+</html>
