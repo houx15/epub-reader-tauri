@@ -619,10 +619,7 @@ impl Db {
     }
 
     fn init(&self) -> AppResult<()> {
-        self.conn.execute_batch(
-            "PRAGMA foreign_keys = ON;
-             CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY);",
-        )?;
+        self.conn.execute_batch("PRAGMA foreign_keys = ON;")?;
         Ok(())
     }
 
