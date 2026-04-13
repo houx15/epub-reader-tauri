@@ -1,12 +1,18 @@
 import { useEffect, useRef } from "react";
 import { FoliateBridge, type Format } from "./foliateBridge";
 
+export interface FoliateController {
+  nextPage: () => void;
+  prevPage: () => void;
+}
+
 interface Props {
   bytes: Uint8Array;
   format: Format;
   initialLocation: string | null;
   onLocationChanged: (loc: string, progress: number) => void;
   onReady?: () => void;
+  onController?: (controller: FoliateController) => void;
 }
 
 export function FoliateView({
@@ -15,6 +21,7 @@ export function FoliateView({
   initialLocation,
   onLocationChanged,
   onReady,
+  onController,
 }: Props) {
   const ref = useRef<HTMLIFrameElement | null>(null);
   const bridgeRef = useRef<FoliateBridge | null>(null);
@@ -24,6 +31,10 @@ export function FoliateView({
     if (!iframe) return;
     const bridge = new FoliateBridge(iframe);
     bridgeRef.current = bridge;
+    onController?.({
+      nextPage: () => bridge.nextPage(),
+      prevPage: () => bridge.prevPage(),
+    });
 
     const handleReady = () => {
       if (initialLocation) bridge.goToLocation(initialLocation);

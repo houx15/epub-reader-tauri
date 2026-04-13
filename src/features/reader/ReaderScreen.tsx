@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { readBookBytes } from "../../ipc/files";
 import { openBook } from "../../ipc/library";
-import { FoliateView } from "./FoliateView";
+import { FoliateView, type FoliateController } from "./FoliateView";
 import { StatusBar } from "./StatusBar";
 import { Toolbar } from "./Toolbar";
 import { useKeyboardNav } from "./useKeyboardNav";
@@ -37,6 +37,7 @@ export function ReaderScreen() {
 
   const { onLocation } = useReadingPosition(bookId);
   const { markActive } = useReadingTimer(bookId);
+  const controllerRef = useRef<FoliateController | null>(null);
 
   const handleLocationChanged = useCallback(
     (location: string, prog: number) => {
@@ -48,8 +49,14 @@ export function ReaderScreen() {
   );
 
   useKeyboardNav({
-    onNext: () => markActive(),
-    onPrev: () => markActive(),
+    onNext: () => {
+      controllerRef.current?.nextPage();
+      markActive();
+    },
+    onPrev: () => {
+      controllerRef.current?.prevPage();
+      markActive();
+    },
   });
 
   const handleBack = useCallback(() => {
@@ -80,6 +87,9 @@ export function ReaderScreen() {
           format={book.format}
           initialLocation={position?.location ?? null}
           onLocationChanged={handleLocationChanged}
+          onController={(c) => {
+            controllerRef.current = c;
+          }}
         />
       </main>
       <StatusBar progress={progress} />
