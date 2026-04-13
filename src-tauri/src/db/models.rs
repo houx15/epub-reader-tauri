@@ -89,3 +89,23 @@ pub enum NoteIdUpdate {
     Set(String),
     Clear,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Note {
+    pub id: String,
+    pub book_id: String,
+    pub content_json: String,
+    pub content_md: String,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteInput {
+    pub id: Option<String>,
+    pub book_id: String,
+    pub content_json: String,
+    pub content_md: String,
+}
