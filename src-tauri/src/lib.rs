@@ -1,5 +1,6 @@
 pub mod db;
 pub mod error;
+pub mod parsers;
 
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 #[tauri::command]
