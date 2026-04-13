@@ -183,6 +183,35 @@ fn import_notes_markdown(
     nt_cmd::import_notes_markdown(&db, &book_id, &md)
 }
 
+#[tauri::command]
+fn cmd_get_settings(
+    state: State<'_, AppState>,
+    book_id: Option<String>,
+) -> Result<crate::db::settings::Settings, AppError> {
+    let db = lock_db(&state)?;
+    crate::commands::settings::get_settings(&db, book_id.as_deref())
+}
+
+#[tauri::command]
+fn cmd_set_setting(
+    state: State<'_, AppState>,
+    book_id: Option<String>,
+    key: String,
+    value: String,
+) -> Result<(), AppError> {
+    let db = lock_db(&state)?;
+    crate::commands::settings::set_setting(&db, book_id.as_deref(), &key, &value)
+}
+
+#[tauri::command]
+fn cmd_get_reading_stats(
+    state: State<'_, AppState>,
+    today: String,
+) -> Result<crate::db::models::ReadingStats, AppError> {
+    let db = lock_db(&state)?;
+    crate::commands::stats::get_reading_stats(&db, &today)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -219,6 +248,9 @@ pub fn run() {
             delete_note,
             export_notes_markdown,
             import_notes_markdown,
+            cmd_get_settings,
+            cmd_set_setting,
+            cmd_get_reading_stats,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
