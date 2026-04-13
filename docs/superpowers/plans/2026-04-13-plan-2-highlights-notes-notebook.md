@@ -223,6 +223,14 @@ fn update_changes_color() {
 fn update_can_set_and_clear_note_id() {
     let mut c = ctx();
     let book_id = seed_book(&mut c);
+    // Seed a notes row so the FK in highlights.note_id resolves.
+    // The notes::upsert_note command doesn't exist yet in Task M1,
+    // so use raw SQL. Task N1 can later refactor this to use the API.
+    c.db.conn().execute(
+        "INSERT INTO notes (id, book_id, content_json, content_md, created_at, updated_at)
+         VALUES ('note-x', ?1, '{}', '', 0, 0)",
+        rusqlite::params![&book_id],
+    ).unwrap();
     let h = highlights::create_highlight(
         &c.db,
         NewHighlight {
