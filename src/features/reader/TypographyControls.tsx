@@ -8,9 +8,11 @@ interface Props {
 export function TypographyControls({ settings, onChange }: Props) {
   return (
     <div className="typography-controls">
-      <label>
-        Font family
+      <div className="setting-group">
+        <label htmlFor="reader-font-family">Font family</label>
         <select
+          id="reader-font-family"
+          className="settings-select"
           value={settings.fontFamily}
           onChange={(e) => onChange("fontFamily", e.target.value)}
         >
@@ -18,10 +20,12 @@ export function TypographyControls({ settings, onChange }: Props) {
           <option value="sans">Sans</option>
           <option value="system">System</option>
         </select>
-      </label>
-      <label>
-        Font size
+      </div>
+      <div className="setting-group">
+        <label htmlFor="reader-font-size">Font size: {settings.fontSize}px</label>
         <input
+          id="reader-font-size"
+          className="slider"
           type="range"
           min={12}
           max={32}
@@ -29,10 +33,14 @@ export function TypographyControls({ settings, onChange }: Props) {
           value={settings.fontSize}
           onChange={(e) => onChange("fontSize", e.target.value)}
         />
-      </label>
-      <label>
-        Line height
+      </div>
+      <div className="setting-group">
+        <label htmlFor="reader-line-height">
+          Line height: {settings.lineHeight.toFixed(1)}
+        </label>
         <input
+          id="reader-line-height"
+          className="slider"
           type="range"
           min={1.2}
           max={2.2}
@@ -40,10 +48,12 @@ export function TypographyControls({ settings, onChange }: Props) {
           value={settings.lineHeight}
           onChange={(e) => onChange("lineHeight", e.target.value)}
         />
-      </label>
-      <label>
-        Margin
+      </div>
+      <div className="setting-group">
+        <label htmlFor="reader-margin">Margin: {settings.margin}px</label>
         <input
+          id="reader-margin"
+          className="slider"
           type="range"
           min={16}
           max={120}
@@ -51,23 +61,29 @@ export function TypographyControls({ settings, onChange }: Props) {
           value={settings.margin}
           onChange={(e) => onChange("margin", e.target.value)}
         />
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={settings.justify}
-          onChange={(e) => onChange("justify", e.target.checked ? "true" : "false")}
-        />
-        Justify
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={settings.cjkSpacing}
-          onChange={(e) => onChange("cjkSpacing", e.target.checked ? "true" : "false")}
-        />
-        CJK spacing
-      </label>
+      </div>
+      <div className="setting-group typography-controls__switches">
+        <label>
+          <input
+            type="checkbox"
+            checked={settings.justify}
+            onChange={(e) =>
+              onChange("justify", e.target.checked ? "true" : "false")
+            }
+          />
+          Justify
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={settings.cjkSpacing}
+            onChange={(e) =>
+              onChange("cjkSpacing", e.target.checked ? "true" : "false")
+            }
+          />
+          CJK spacing
+        </label>
+      </div>
     </div>
   );
 }

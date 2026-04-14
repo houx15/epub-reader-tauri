@@ -212,14 +212,14 @@ export function ReaderScreen() {
             onClose={() => setNotebookOpen(false)}
           />
         ) : null}
-        {settingsOpen && settings ? (
-          <ReaderSettingsPanel
-            settings={settings}
-            onChange={(field, value) => updateSetting(field, value)}
-            onClose={() => setSettingsOpen(false)}
-          />
-        ) : null}
       </main>
+      {settingsOpen && settings ? (
+        <ReaderSettingsPanel
+          settings={settings}
+          onChange={(field, value) => updateSetting(field, value)}
+          onClose={() => setSettingsOpen(false)}
+        />
+      ) : null}
       <StatusBar progress={progress} />
     </div>
   );

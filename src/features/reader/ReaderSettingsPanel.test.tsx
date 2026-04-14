@@ -15,8 +15,12 @@ const defaults = {
 describe("ReaderSettingsPanel", () => {
   it("renders typography and theme controls", () => {
     render(<ReaderSettingsPanel settings={defaults} onChange={() => {}} onClose={() => {}} />);
+    expect(screen.getByRole("dialog", { name: /settings/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /general/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /appearance/i })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByLabelText(/font size/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /sepia/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /save changes/i })).toBeInTheDocument();
   });
 
   it("theme button forwards as string", () => {
