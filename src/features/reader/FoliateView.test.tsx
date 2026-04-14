@@ -1,8 +1,18 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FoliateView } from "./FoliateView";
 
+const postMessage = vi.fn();
+
 describe("FoliateView", () => {
+  beforeEach(() => {
+    postMessage.mockClear();
+    Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", {
+      configurable: true,
+      value: { postMessage },
+    });
+  });
+
   it("renders the reader iframe with an accessible title", () => {
     render(
       <FoliateView
@@ -50,6 +60,49 @@ describe("FoliateView", () => {
     expect(onBookLoaded).toHaveBeenCalledWith();
     expect(onReaderError).toHaveBeenCalledWith(
       "UnsupportedTypeError: File type not supported",
+    );
+  });
+
+  it("posts annotations when highlights change", () => {
+    const { rerender } = render(
+      <FoliateView
+        bytes={new Uint8Array([1, 2, 3])}
+        format="epub"
+        initialLocation={null}
+        onLocationChanged={vi.fn()}
+        highlights={[]}
+      />,
+    );
+
+    rerender(
+      <FoliateView
+        bytes={new Uint8Array([1, 2, 3])}
+        format="epub"
+        initialLocation={null}
+        onLocationChanged={vi.fn()}
+        highlights={[
+          {
+            id: "h1",
+            bookId: "b1",
+            location: "epubcfi(/6/4)",
+            text: "hello",
+            color: "yellow",
+            noteId: null,
+            createdAt: 0,
+            updatedAt: 0,
+          },
+        ]}
+      />,
+    );
+
+    expect(postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "setAnnotations",
+        annotations: [
+          { id: "h1", value: "epubcfi(/6/4)", color: "yellow" },
+        ],
+      }),
+      "*",
     );
   });
 });

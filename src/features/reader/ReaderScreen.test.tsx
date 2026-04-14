@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Highlight } from "../../ipc/types";
 
 const foliateState: {
   lastOnController: ((c: unknown) => void) | null;
@@ -11,11 +12,13 @@ const foliateState: {
     | null;
   lastOnBookLoaded: (() => void) | null;
   lastOnReaderError: ((message: string) => void) | null;
+  lastHighlights: unknown[] | null;
 } = {
   lastOnController: null,
   lastOnSelectionChanged: null,
   lastOnBookLoaded: null,
   lastOnReaderError: null,
+  lastHighlights: null,
 };
 
 vi.mock("./FoliateView", () => ({
@@ -24,11 +27,13 @@ vi.mock("./FoliateView", () => ({
     onReaderError?: (message: string) => void;
     onController?: (c: unknown) => void;
     onSelectionChanged?: (sel: { text: string; location: string }) => void;
+    highlights?: unknown[];
   }) => {
     foliateState.lastOnBookLoaded = props.onBookLoaded ?? null;
     foliateState.lastOnReaderError = props.onReaderError ?? null;
     foliateState.lastOnController = props.onController ?? null;
     foliateState.lastOnSelectionChanged = props.onSelectionChanged ?? null;
+    foliateState.lastHighlights = props.highlights ?? null;
     return <div data-testid="foliate">foliate stub</div>;
   },
 }));
@@ -89,8 +94,10 @@ const createHighlightMock = vi.fn(async (input: unknown) => ({
   ...((input as object) ?? {}),
 }));
 
+let listHighlightsMock = vi.fn<() => Promise<Highlight[]>>(async () => []);
+
 vi.mock("../../ipc/highlights", () => ({
-  listHighlights: vi.fn(async () => []),
+  listHighlights: () => listHighlightsMock(),
   createHighlight: (input: unknown) => createHighlightMock(input),
   updateHighlight: vi.fn(),
   deleteHighlight: vi.fn(),
@@ -144,7 +151,9 @@ describe("ReaderScreen", () => {
     foliateState.lastOnReaderError = null;
     foliateState.lastOnController = null;
     foliateState.lastOnSelectionChanged = null;
+    foliateState.lastHighlights = null;
     createHighlightMock.mockClear();
+    listHighlightsMock = vi.fn<() => Promise<Highlight[]>>(async () => []);
     setSettingMock.mockClear();
   });
 
@@ -269,6 +278,64 @@ describe("ReaderScreen", () => {
       text: "hello",
       color: "yellow",
     });
+  });
+
+  it("passes saved highlights to FoliateView for annotation drawing", async () => {
+    listHighlightsMock = vi.fn<() => Promise<Highlight[]>>(async () => [
+      {
+        id: "h1",
+        bookId: "b1",
+        location: "epubcfi(/6/4)",
+        text: "hello",
+        color: "underline",
+        noteId: null,
+        createdAt: 0,
+        updatedAt: 0,
+      },
+    ]);
+
+    renderAt("/reader/b1");
+
+    await waitFor(() => {
+      expect(foliateState.lastHighlights).toEqual([
+        expect.objectContaining({
+          id: "h1",
+          location: "epubcfi(/6/4)",
+          color: "underline",
+        }),
+      ]);
+    });
+  });
+
+  it("opens a newly created note in the notebook", async () => {
+    renderAt("/reader/b1");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("foliate")).toBeInTheDocument();
+    });
+
+    act(() => {
+      foliateState.lastOnSelectionChanged?.({
+        text: "hello",
+        location: "epubcfi(/6/4)",
+      });
+    });
+
+    await userEvent.click(await screen.findByRole("button", { name: /add note/i }));
+
+    expect(
+      await screen.findByRole("complementary", { name: /notebook/i }),
+    ).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(createHighlightMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          noteId: "n-new",
+          location: "epubcfi(/6/4)",
+        }),
+      );
+    });
+    expect(await screen.findByTestId("editor-stub")).toBeInTheDocument();
   });
 
   it("notebook button toggles NotebookPanel visibility", async () => {

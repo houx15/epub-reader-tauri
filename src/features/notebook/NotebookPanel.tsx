@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   exportNotesMarkdown,
   importNotesMarkdown,
@@ -11,9 +11,15 @@ interface Props {
   bookId: string;
   onClose: () => void;
   initialActiveNoteId?: string | null;
+  initialNote?: Note | null;
 }
 
-export function NotebookPanel({ bookId, onClose, initialActiveNoteId }: Props) {
+export function NotebookPanel({
+  bookId,
+  onClose,
+  initialActiveNoteId,
+  initialNote,
+}: Props) {
   const { data: notes = [] } = useNotes(bookId);
   const upsert = useUpsertNote(bookId);
   const del = useDeleteNote(bookId);
@@ -21,7 +27,15 @@ export function NotebookPanel({ bookId, onClose, initialActiveNoteId }: Props) {
     initialActiveNoteId ?? null,
   );
 
-  const active = notes.find((n) => n.id === activeId) ?? null;
+  useEffect(() => {
+    if (initialActiveNoteId) setActiveId(initialActiveNoteId);
+  }, [initialActiveNoteId]);
+
+  const visibleNotes =
+    initialNote && !notes.some((n) => n.id === initialNote.id)
+      ? [...notes, initialNote]
+      : notes;
+  const active = visibleNotes.find((n) => n.id === activeId) ?? null;
 
   const handleExport = useCallback(async () => {
     try {
@@ -63,7 +77,7 @@ export function NotebookPanel({ bookId, onClose, initialActiveNoteId }: Props) {
       </header>
       <div className="notebook-panel__body">
         <ul className="notebook-panel__list">
-          {notes.map((n: Note) => (
+          {visibleNotes.map((n: Note) => (
             <li key={n.id}>
               <button
                 type="button"

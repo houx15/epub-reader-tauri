@@ -13,9 +13,65 @@
     <foliate-view id="view"></foliate-view>
     <script type="module">
       import "./foliate-js/view.js";
+      import { Overlayer } from "./foliate-js/overlayer.js";
       const view = document.getElementById("view");
       window.view = view;
       let currentFormat = null;
+      let currentAnnotations = [];
+
+      const colorByName = {
+        yellow: "#ffe66d",
+        green: "#9fdfb0",
+        blue: "#9fcbff",
+        pink: "#f5a3bd",
+        underline: "#1f5f4b",
+      };
+
+      const cssTextForSettings = (s) => {
+        const fontFamily =
+          s.fontFamily === "serif"
+            ? "Georgia, serif"
+            : s.fontFamily === "sans"
+            ? "system-ui, sans-serif"
+            : "system-ui, sans-serif";
+        const theme =
+          s.theme === "dark"
+            ? { background: "#1a1a1a", color: "#e6e6e6" }
+            : s.theme === "sepia"
+            ? { background: "#f4ecd8", color: "#5b4636" }
+            : { background: "#fffdf8", color: "#1c1b18" };
+        const textAlign = s.justify ? "justify" : "start";
+        const cjkSpacing = s.cjkSpacing ? "0.02em" : "normal";
+        return `
+          html, body {
+            font-family: ${fontFamily};
+            font-size: ${s.fontSize}px;
+            line-height: ${s.lineHeight};
+            background: ${theme.background};
+            color: ${theme.color};
+          }
+          body {
+            padding: ${s.margin}px;
+            text-align: ${textAlign};
+            word-break: normal;
+            letter-spacing: ${cjkSpacing};
+          }
+          :root {
+            --overlayer-highlight-opacity: .34;
+            --overlayer-highlight-blend-mode: multiply;
+          }
+        `;
+      };
+
+      const applyAnnotations = async () => {
+        for (const annotation of currentAnnotations) {
+          try {
+            await view.addAnnotation(annotation);
+          } catch (error) {
+            console.warn("Failed to draw annotation", annotation, error);
+          }
+        }
+      };
 
       window.addEventListener("message", async (e) => {
         const msg = e.data;
@@ -60,29 +116,55 @@
         } else if (msg.type === "applySettings") {
           const s = msg.payload;
           if (!s) return;
-          const root = document.documentElement;
-          root.dataset.theme = s.theme;
-          root.style.setProperty(
-            "--reader-font-family",
-            s.fontFamily === "serif"
-              ? "Georgia, serif"
-              : s.fontFamily === "sans"
-              ? "system-ui, sans-serif"
-              : "serif"
-          );
-          root.style.setProperty("--reader-font-size", s.fontSize + "px");
-          root.style.setProperty("--reader-line-height", String(s.lineHeight));
-          root.style.setProperty("--reader-margin", s.margin + "px");
-          root.style.setProperty("--reader-justify", s.justify ? "justify" : "start");
           if (window.view && typeof window.view.renderer?.setStyles === "function") {
-            window.view.renderer.setStyles(`
-              html, body { font-family: var(--reader-font-family); font-size: var(--reader-font-size); line-height: var(--reader-line-height); }
-              body { padding: var(--reader-margin); text-align: var(--reader-justify); }
-              html[data-theme="sepia"] body { background: #f4ecd8; color: #5b4636; }
-              html[data-theme="dark"] body { background: #1a1a1a; color: #e6e6e6; }
-            `);
+            window.view.renderer.setStyles(cssTextForSettings(s));
           }
+        } else if (msg.type === "setAnnotations") {
+          const previousAnnotations = currentAnnotations;
+          currentAnnotations = (msg.annotations ?? []).map((annotation) => ({
+            value: annotation.value,
+            color: annotation.color,
+            id: annotation.id,
+          }));
+          const currentValues = new Set(
+            currentAnnotations.map((annotation) => annotation.value),
+          );
+          for (const annotation of previousAnnotations) {
+            if (currentValues.has(annotation.value)) continue;
+            try {
+              await view.deleteAnnotation(annotation);
+            } catch (error) {
+              console.warn("Failed to remove annotation", annotation, error);
+            }
+          }
+          await applyAnnotations();
         }
+      });
+
+      view.addEventListener("draw-annotation", (e) => {
+        const { draw, annotation } = e.detail;
+        const color = colorByName[annotation.color] ?? annotation.color ?? colorByName.yellow;
+        if (annotation.color === "underline") {
+          draw(Overlayer.underline, { color, width: 2 });
+        } else {
+          draw(Overlayer.highlight, { color });
+        }
+      });
+
+      view.addEventListener("load", (e) => {
+        const { doc, index } = e.detail;
+        doc.addEventListener("selectionchange", () => {
+          const sel = doc.getSelection();
+          const text = sel?.toString()?.trim() ?? "";
+          if (!text || !sel?.rangeCount) return;
+          const range = sel.getRangeAt(0).cloneRange();
+          const location = view.getCFI(index, range);
+          parent.postMessage(
+            { type: "selectionChanged", text, location },
+            "*"
+          );
+        });
+        applyAnnotations();
       });
 
       view.addEventListener("relocate", (e) => {
@@ -95,17 +177,6 @@
           },
           "*"
         );
-      });
-
-      document.addEventListener("selectionchange", () => {
-        const sel = document.getSelection();
-        const text = sel?.toString() ?? "";
-        if (text) {
-          parent.postMessage(
-            { type: "selectionChanged", text, location: "" },
-            "*"
-          );
-        }
       });
     </script>
   </body>

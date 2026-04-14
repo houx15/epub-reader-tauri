@@ -37,6 +37,30 @@ describe("FoliateBridge", () => {
     bridge.dispose();
   });
 
+  it("setAnnotations posts annotations to the host", () => {
+    const iframe = document.createElement("iframe");
+    const post = vi.fn();
+    Object.defineProperty(iframe, "contentWindow", { value: { postMessage: post }, writable: true });
+    const bridge = new FoliateBridge(iframe);
+
+    bridge.setAnnotations([
+      { id: "h1", value: "epubcfi(/6/4)", color: "yellow" },
+      { id: "h2", value: "epubcfi(/6/8)", color: "underline" },
+    ]);
+
+    expect(post).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "setAnnotations",
+        annotations: [
+          { id: "h1", value: "epubcfi(/6/4)", color: "yellow" },
+          { id: "h2", value: "epubcfi(/6/8)", color: "underline" },
+        ],
+      }),
+      "*",
+    );
+    bridge.dispose();
+  });
+
   it("calls handler when iframe posts locationChanged", () => {
     const iframe = { contentWindow: { postMessage: vi.fn() } } as unknown as HTMLIFrameElement;
     const bridge = new FoliateBridge(iframe);

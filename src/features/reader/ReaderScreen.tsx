@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { readBookBytes } from "../../ipc/files";
 import { openBook } from "../../ipc/library";
-import type { HighlightColor } from "../../ipc/types";
+import type { HighlightColor, Note } from "../../ipc/types";
 import { NotebookPanel } from "../notebook/NotebookPanel";
-import { useCreateHighlight } from "../notebook/useHighlights";
+import { useCreateHighlight, useHighlights } from "../notebook/useHighlights";
 import { useUpsertNote } from "../notebook/useNotes";
 import { FoliateView, type FoliateController } from "./FoliateView";
 import { ReaderSettingsPanel } from "./ReaderSettingsPanel";
@@ -49,6 +49,8 @@ export function ReaderScreen() {
   }>({ bookId, loaded: false, error: null });
   const [selection, setSelection] = useState<Selection | null>(null);
   const [notebookOpen, setNotebookOpen] = useState<boolean>(false);
+  const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
+  const [initialNote, setInitialNote] = useState<Note | null>(null);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const { settings, update: updateSetting } = useSettings(bookId);
 
@@ -61,6 +63,7 @@ export function ReaderScreen() {
   const controllerRef = useRef<FoliateController | null>(null);
 
   const createHighlight = useCreateHighlight(bookId);
+  const { data: highlights = [] } = useHighlights(bookId);
   const upsertNote = useUpsertNote(bookId);
 
   const handleLocationChanged = useCallback(
@@ -112,6 +115,9 @@ export function ReaderScreen() {
       { bookId, contentJson: "{}", contentMd: "" },
       {
         onSuccess: (note) => {
+          setActiveNoteId(note.id);
+          setInitialNote(note);
+          setNotebookOpen(true);
           createHighlight.mutate({
             bookId,
             location: sel.location,
@@ -123,7 +129,6 @@ export function ReaderScreen() {
       },
     );
     setSelection(null);
-    setNotebookOpen(true);
   }, [bookId, createHighlight, selection, upsertNote]);
 
   useKeyboardNav({
@@ -178,6 +183,7 @@ export function ReaderScreen() {
           }}
           onSelectionChanged={handleSelectionChanged}
           settings={settings ?? null}
+          highlights={highlights}
         />
         {!readerLoaded && !readerError ? (
           <div className="reader-screen__overlay" role="status">
@@ -201,6 +207,8 @@ export function ReaderScreen() {
         {notebookOpen ? (
           <NotebookPanel
             bookId={bookId}
+            initialActiveNoteId={activeNoteId}
+            initialNote={initialNote}
             onClose={() => setNotebookOpen(false)}
           />
         ) : null}

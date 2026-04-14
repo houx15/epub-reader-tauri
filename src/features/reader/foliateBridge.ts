@@ -2,6 +2,12 @@ import type { Settings } from "../../ipc/types";
 
 export type Format = "epub" | "pdf" | "txt";
 
+export interface Annotation {
+  id: string;
+  value: string;
+  color: string;
+}
+
 interface LocationChangedEvent {
   location: string;
   progress: number;
@@ -58,6 +64,10 @@ export class FoliateBridge {
 
   applySettings(settings: Settings): void {
     this.post({ type: "applySettings", payload: settings });
+  }
+
+  setAnnotations(annotations: Annotation[]): void {
+    this.post({ type: "setAnnotations", annotations });
   }
 
   on<K extends keyof EventMap>(type: K, handler: Handler<K>): void {

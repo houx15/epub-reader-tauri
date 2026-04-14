@@ -16,8 +16,11 @@ export function useUpsertNote(bookId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: NoteInput) => upsertNote(input),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: NOTES_KEY(bookId) });
+    onSuccess: (note) => {
+      qc.setQueryData<Note[]>(NOTES_KEY(bookId), (notes = []) => {
+        const next = notes.filter((n) => n.id !== note.id);
+        return [...next, note];
+      });
     },
   });
 }
