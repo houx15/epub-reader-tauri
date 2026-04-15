@@ -25,6 +25,8 @@ interface BookLoadedEvent {
 interface SelectionChangedEvent {
   text: string;
   location: string;
+  x?: number;
+  y?: number;
 }
 
 type EventMap = {
@@ -33,6 +35,7 @@ type EventMap = {
   readerError: ReaderErrorEvent;
   locationChanged: LocationChangedEvent;
   selectionChanged: SelectionChangedEvent;
+  selectionCleared: SelectionChangedEvent;
 };
 
 type Handler<K extends keyof EventMap> = (payload: EventMap[K]) => void;

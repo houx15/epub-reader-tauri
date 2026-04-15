@@ -5,6 +5,7 @@ import { TypographyControls } from "./TypographyControls";
 const defaults = {
   fontFamily: "serif" as const,
   fontSize: 18,
+  notesFontSize: 14,
   lineHeight: 1.6,
   margin: 48,
   justify: true,
@@ -16,27 +17,23 @@ describe("TypographyControls", () => {
   it("calls onChange with fontSize", () => {
     const onChange = vi.fn();
     render(<TypographyControls settings={defaults} onChange={onChange} />);
-    fireEvent.change(screen.getByLabelText(/font size/i), { target: { value: "22" } });
+    fireEvent.change(screen.getByLabelText(/epub font size/i), { target: { value: "22" } });
     expect(onChange).toHaveBeenCalledWith("fontSize", "22");
   });
 
-  it("calls onChange with fontFamily", () => {
+  it("calls onChange with notesFontSize", () => {
     const onChange = vi.fn();
     render(<TypographyControls settings={defaults} onChange={onChange} />);
-    fireEvent.change(screen.getByLabelText(/font family/i), { target: { value: "sans" } });
-    expect(onChange).toHaveBeenCalledWith("fontFamily", "sans");
+    fireEvent.change(screen.getByLabelText(/notes font size/i), { target: { value: "16" } });
+    expect(onChange).toHaveBeenCalledWith("notesFontSize", "16");
   });
 
-  it("calls onChange with lineHeight, margin, justify, cjkSpacing", () => {
+  it("does not show advanced reader controls that are not in the reference settings dialog", () => {
     const onChange = vi.fn();
     render(<TypographyControls settings={defaults} onChange={onChange} />);
-    fireEvent.change(screen.getByLabelText(/line height/i), { target: { value: "1.8" } });
-    fireEvent.change(screen.getByLabelText(/margin/i), { target: { value: "60" } });
-    fireEvent.click(screen.getByLabelText(/justify/i));
-    fireEvent.click(screen.getByLabelText(/cjk spacing/i));
-    expect(onChange).toHaveBeenCalledWith("lineHeight", "1.8");
-    expect(onChange).toHaveBeenCalledWith("margin", "60");
-    expect(onChange).toHaveBeenCalledWith("justify", "false");
-    expect(onChange).toHaveBeenCalledWith("cjkSpacing", "false");
+    expect(screen.queryByLabelText(/font family/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/line height/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^margin/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/justify/i)).not.toBeInTheDocument();
   });
 });

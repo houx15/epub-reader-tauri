@@ -1,9 +1,9 @@
 interface Props {
-  theme: "light" | "sepia" | "dark";
-  onChange: (theme: "light" | "sepia" | "dark") => void;
+  theme: "light" | "dark" | "system";
+  onChange: (theme: "light" | "dark" | "system") => void;
 }
 
-const OPTIONS: Array<Props["theme"]> = ["light", "sepia", "dark"];
+const OPTIONS: Array<Props["theme"]> = ["light", "dark", "system"];
 
 export function ThemeControls({ theme, onChange }: Props) {
   return (

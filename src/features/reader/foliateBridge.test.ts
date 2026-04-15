@@ -24,6 +24,7 @@ describe("FoliateBridge", () => {
     bridge.applySettings({
       fontFamily: "serif",
       fontSize: 18,
+      notesFontSize: 14,
       lineHeight: 1.6,
       margin: 48,
       justify: true,

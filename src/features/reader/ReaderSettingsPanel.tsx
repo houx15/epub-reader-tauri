@@ -75,14 +75,6 @@ export function ReaderSettingsPanel({ settings, onChange, onClose }: Props) {
                   Choose where notes and metadata are stored
                 </p>
                 <div className="setting-value">(Default app data folder)</div>
-                <div className="settings-inline-actions">
-                  <button type="button" className="btn-secondary">
-                    Choose Folder
-                  </button>
-                  <button type="button" className="btn-secondary">
-                    Move Existing Notes Here
-                  </button>
-                </div>
               </div>
             </div>
           ) : (

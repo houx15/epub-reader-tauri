@@ -16,7 +16,7 @@ interface Props {
   onReaderError?: (message: string) => void;
   onReady?: () => void;
   onController?: (controller: FoliateController) => void;
-  onSelectionChanged?: (sel: { text: string; location: string }) => void;
+  onSelectionChanged?: (sel: { text: string; location: string; x?: number; y?: number }) => void;
   settings?: Settings | null;
   highlights?: Highlight[];
 }
@@ -91,14 +91,22 @@ export function FoliateView({
     const handleReaderError = ({ message }: { message: string }) =>
       onReaderErrorRef.current?.(message);
 
-    const handleSel = (sel: { text: string; location: string }) =>
-      onSelectionChanged?.({ text: sel.text, location: sel.location });
+    const handleSel = (sel: { text: string; location: string; x?: number; y?: number }) => {
+      const rect = iframe.getBoundingClientRect();
+      onSelectionChanged?.({
+        text: sel.text,
+        location: sel.location,
+        x: typeof sel.x === "number" ? rect.left + sel.x : undefined,
+        y: typeof sel.y === "number" ? rect.top + sel.y : undefined,
+      });
+    };
 
     bridge.on("ready", handleReady);
     bridge.on("bookLoaded", handleBookLoaded);
     bridge.on("readerError", handleReaderError);
     bridge.on("locationChanged", handleLoc);
     bridge.on("selectionChanged", handleSel);
+    bridge.on("selectionCleared", handleSel);
 
     const onLoad = () => bridge.loadBook(bytes, format);
     iframe.addEventListener("load", onLoad);

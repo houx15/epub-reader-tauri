@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { CSSProperties } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { readBookBytes } from "../../ipc/files";
@@ -20,6 +21,7 @@ import { useSettings } from "./useSettings";
 interface Selection {
   text: string;
   location: string;
+  position?: { x: number; y: number };
 }
 
 export function ReaderScreen() {
@@ -77,8 +79,19 @@ export function ReaderScreen() {
     [onLocation, markActive],
   );
 
-  const handleSelectionChanged = useCallback((sel: Selection) => {
-    setSelection(sel);
+  const handleSelectionChanged = useCallback((sel: Selection & { x?: number; y?: number }) => {
+    if (!sel.text.trim() || !sel.location) {
+      setSelection(null);
+      return;
+    }
+    setSelection({
+      text: sel.text,
+      location: sel.location,
+      position:
+        typeof sel.x === "number" && typeof sel.y === "number"
+          ? { x: sel.x, y: sel.y }
+          : undefined,
+    });
   }, []);
 
   const handleReaderLoaded = useCallback(() => {
@@ -109,6 +122,17 @@ export function ReaderScreen() {
     },
     [bookId, createHighlight, selection],
   );
+
+  const handleUnderline = useCallback(() => {
+    if (!selection) return;
+    createHighlight.mutate({
+      bookId,
+      location: selection.location,
+      text: selection.text,
+      color: "underline",
+    });
+    setSelection(null);
+  }, [bookId, createHighlight, selection]);
 
   const handleAddNote = useCallback(() => {
     if (!selection) return;
@@ -170,7 +194,14 @@ export function ReaderScreen() {
   const { book, position } = opened;
 
   return (
-    <div className="reader-screen">
+    <div
+      className="reader-screen"
+      style={
+        {
+          "--notes-font-size": `${settings?.notesFontSize ?? 14}px`,
+        } as CSSProperties
+      }
+    >
       <Toolbar
         title={book.title}
         author={book.author}
@@ -209,6 +240,7 @@ export function ReaderScreen() {
         <SelectionPopover
           selection={selection}
           onHighlight={handlePickColor}
+          onUnderline={handleUnderline}
           onAddNote={handleAddNote}
           onDismiss={() => setSelection(null)}
         />

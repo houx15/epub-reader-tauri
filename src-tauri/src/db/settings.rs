@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 pub struct Settings {
     pub font_family: String,
     pub font_size: u16,
+    pub notes_font_size: u16,
     pub line_height: f32,
     pub margin: u16,
     pub justify: bool,
@@ -19,6 +20,7 @@ impl Settings {
         Self {
             font_family: "serif".into(),
             font_size: 18,
+            notes_font_size: 14,
             line_height: 1.6,
             margin: 48,
             justify: true,
@@ -28,7 +30,7 @@ impl Settings {
     }
 }
 
-const VALID_THEMES: &[&str] = &["light", "sepia", "dark"];
+const VALID_THEMES: &[&str] = &["light", "dark", "system"];
 const VALID_FONTS: &[&str] = &["serif", "sans", "system"];
 
 pub fn load(db: &Db, book_id: Option<&str>) -> Result<Settings, AppError> {
@@ -87,6 +89,15 @@ fn assign(s: &mut Settings, key: &str, value: &str) -> Result<(), AppError> {
                 return Err(AppError::Invalid("fontSize range".into()));
             }
             s.font_size = n;
+        }
+        "notesFontSize" => {
+            let n: u16 = value
+                .parse()
+                .map_err(|_| AppError::Invalid("notesFontSize".into()))?;
+            if !(10..=20).contains(&n) {
+                return Err(AppError::Invalid("notesFontSize range".into()));
+            }
+            s.notes_font_size = n;
         }
         "lineHeight" => {
             let n: f32 = value
@@ -157,11 +168,11 @@ mod tests {
             )
             .unwrap();
         save_field(&d, None, "theme", "dark").unwrap();
-        save_field(&d, Some("b1"), "theme", "sepia").unwrap();
+        save_field(&d, Some("b1"), "theme", "system").unwrap();
         let g = load(&d, None).unwrap();
         let b = load(&d, Some("b1")).unwrap();
         assert_eq!(g.theme, "dark");
-        assert_eq!(b.theme, "sepia");
+        assert_eq!(b.theme, "system");
         assert_eq!(b.font_family, Settings::default_global().font_family);
     }
 
@@ -176,6 +187,7 @@ mod tests {
     fn invalid_value_rejected() {
         let d = db();
         assert!(save_field(&d, None, "fontSize", "99999").is_err());
+        assert!(save_field(&d, None, "notesFontSize", "99999").is_err());
         assert!(save_field(&d, None, "theme", "neon").is_err());
     }
 }

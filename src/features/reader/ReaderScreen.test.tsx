@@ -72,6 +72,7 @@ vi.mock("../../ipc/settings", () => ({
   getSettings: vi.fn(async () => ({
     fontFamily: "serif",
     fontSize: 18,
+    notesFontSize: 14,
     lineHeight: 1.5,
     margin: 16,
     justify: true,
@@ -266,8 +267,7 @@ describe("ReaderScreen", () => {
       });
     });
 
-    const yellow = await screen.findByRole("button", { name: /yellow/i });
-    await userEvent.click(yellow);
+    await userEvent.click(await screen.findByRole("button", { name: /^highlight$/i }));
 
     await waitFor(() => {
       expect(createHighlightMock).toHaveBeenCalledTimes(1);
@@ -277,6 +277,60 @@ describe("ReaderScreen", () => {
       location: "loc",
       text: "hello",
       color: "yellow",
+    });
+  });
+
+  it("underlining a selection creates an underline annotation", async () => {
+    renderAt("/reader/b1");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("foliate")).toBeInTheDocument();
+    });
+
+    act(() => {
+      foliateState.lastOnSelectionChanged?.({
+        text: "underlined words",
+        location: "epubcfi(/6/8)",
+      });
+    });
+
+    await userEvent.click(await screen.findByRole("button", { name: /^underline$/i }));
+
+    await waitFor(() => {
+      expect(createHighlightMock).toHaveBeenCalledWith({
+        bookId: "b1",
+        location: "epubcfi(/6/8)",
+        text: "underlined words",
+        color: "underline",
+      });
+    });
+  });
+
+  it("dismisses the selection actions when the reader reports a cleared selection", async () => {
+    renderAt("/reader/b1");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("foliate")).toBeInTheDocument();
+    });
+
+    act(() => {
+      foliateState.lastOnSelectionChanged?.({
+        text: "hello",
+        location: "epubcfi(/6/4)",
+      });
+    });
+
+    expect(await screen.findByRole("toolbar", { name: /selection actions/i })).toBeInTheDocument();
+
+    act(() => {
+      foliateState.lastOnSelectionChanged?.({
+        text: "",
+        location: "",
+      });
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("toolbar", { name: /selection actions/i })).toBeNull();
     });
   });
 
@@ -321,7 +375,7 @@ describe("ReaderScreen", () => {
       });
     });
 
-    await userEvent.click(await screen.findByRole("button", { name: /add note/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^note$/i }));
 
     expect(
       await screen.findByRole("complementary", { name: /notebook/i }),

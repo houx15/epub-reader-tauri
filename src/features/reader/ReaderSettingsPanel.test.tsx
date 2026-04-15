@@ -6,6 +6,7 @@ import { ReaderSettingsPanel } from "./ReaderSettingsPanel";
 const defaults = {
   fontFamily: "serif" as const,
   fontSize: 18,
+  notesFontSize: 14,
   lineHeight: 1.6,
   margin: 48,
   justify: true,
@@ -29,14 +30,18 @@ describe("ReaderSettingsPanel", () => {
       "Choose where notes and metadata are stored",
     );
     expect(screen.getByText("(Default app data folder)")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /choose folder/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /move existing notes here/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /choose folder/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /move existing notes here/i })).not.toBeInTheDocument();
     expect(screen.getByText(/press/i)).toHaveTextContent("Press ⌘, to open settings");
 
     await userEvent.click(screen.getByRole("tab", { name: /appearance/i }));
     expect(screen.getByRole("tab", { name: /appearance/i })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByLabelText(/epub font size/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /sepia/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/notes font size/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^light$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^dark$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^system$/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /sepia/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /save changes/i })).toBeInTheDocument();
   });
 

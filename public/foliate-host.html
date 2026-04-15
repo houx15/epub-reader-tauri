@@ -34,11 +34,10 @@
             : s.fontFamily === "sans"
             ? "system-ui, sans-serif"
             : "system-ui, sans-serif";
+        const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
         const theme =
-          s.theme === "dark"
+          s.theme === "dark" || (s.theme === "system" && systemDark)
             ? { background: "#1a1a1a", color: "#e6e6e6" }
-            : s.theme === "sepia"
-            ? { background: "#f4ecd8", color: "#5b4636" }
             : { background: "#fffdf8", color: "#1c1b18" };
         const textAlign = s.justify ? "justify" : "start";
         const cjkSpacing = s.cjkSpacing ? "0.02em" : "normal";
@@ -156,13 +155,29 @@
         doc.addEventListener("selectionchange", () => {
           const sel = doc.getSelection();
           const text = sel?.toString()?.trim() ?? "";
-          if (!text || !sel?.rangeCount) return;
+          if (!text || !sel?.rangeCount) {
+            parent.postMessage({ type: "selectionCleared", text: "", location: "" }, "*");
+            return;
+          }
           const range = sel.getRangeAt(0).cloneRange();
           const location = view.getCFI(index, range);
+          const rect = range.getBoundingClientRect();
           parent.postMessage(
-            { type: "selectionChanged", text, location },
+            {
+              type: "selectionChanged",
+              text,
+              location,
+              x: rect.left + rect.width / 2,
+              y: rect.top,
+            },
             "*"
           );
+        });
+        doc.addEventListener("pointerdown", () => {
+          const sel = doc.getSelection();
+          if (!sel?.toString()?.trim()) {
+            parent.postMessage({ type: "selectionCleared", text: "", location: "" }, "*");
+          }
         });
         applyAnnotations();
       });

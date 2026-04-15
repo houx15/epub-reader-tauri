@@ -85,11 +85,12 @@ export interface NoteInput {
 export interface Settings {
   fontFamily: "serif" | "sans" | "system";
   fontSize: number;
+  notesFontSize: number;
   lineHeight: number;
   margin: number;
   justify: boolean;
   cjkSpacing: boolean;
-  theme: "light" | "sepia" | "dark";
+  theme: "light" | "dark" | "system";
 }
 
 export interface DaySeconds {

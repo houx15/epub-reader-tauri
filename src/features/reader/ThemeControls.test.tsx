@@ -6,8 +6,8 @@ describe("ThemeControls", () => {
   it("renders three options and calls onChange", () => {
     const onChange = vi.fn();
     render(<ThemeControls theme="light" onChange={onChange} />);
-    fireEvent.click(screen.getByRole("button", { name: /sepia/i }));
-    expect(onChange).toHaveBeenCalledWith("sepia");
+    fireEvent.click(screen.getByRole("button", { name: /system/i }));
+    expect(onChange).toHaveBeenCalledWith("system");
   });
 
   it("marks current theme as active", () => {

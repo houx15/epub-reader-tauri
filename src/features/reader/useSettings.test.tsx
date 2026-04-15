@@ -10,6 +10,7 @@ vi.mock("../../ipc/settings");
 const defaults = {
   fontFamily: "serif",
   fontSize: 18,
+  notesFontSize: 14,
   lineHeight: 1.6,
   margin: 48,
   justify: true,
