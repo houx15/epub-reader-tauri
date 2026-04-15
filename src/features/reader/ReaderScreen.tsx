@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { readBookBytes } from "../../ipc/files";
 import { openBook } from "../../ipc/library";
-import type { HighlightColor, Note } from "../../ipc/types";
+import type { Highlight, HighlightColor, Note } from "../../ipc/types";
 import { NotebookPanel } from "../notebook/NotebookPanel";
 import { useCreateHighlight, useHighlights } from "../notebook/useHighlights";
 import { useUpsertNote } from "../notebook/useNotes";
@@ -49,8 +49,10 @@ export function ReaderScreen() {
   }>({ bookId, loaded: false, error: null });
   const [selection, setSelection] = useState<Selection | null>(null);
   const [notebookOpen, setNotebookOpen] = useState<boolean>(false);
-  const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   const [initialNote, setInitialNote] = useState<Note | null>(null);
+  const [initialHighlight, setInitialHighlight] = useState<Highlight | null>(
+    null,
+  );
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const { settings, update: updateSetting } = useSettings(bookId);
 
@@ -115,16 +117,22 @@ export function ReaderScreen() {
       { bookId, contentJson: "{}", contentMd: "" },
       {
         onSuccess: (note) => {
-          setActiveNoteId(note.id);
           setInitialNote(note);
-          setNotebookOpen(true);
-          createHighlight.mutate({
-            bookId,
-            location: sel.location,
-            text: sel.text,
-            color: "yellow",
-            noteId: note.id,
-          });
+          createHighlight.mutate(
+            {
+              bookId,
+              location: sel.location,
+              text: sel.text,
+              color: "yellow",
+              noteId: note.id,
+            },
+            {
+              onSuccess: (highlight) => {
+                setInitialHighlight(highlight);
+                setNotebookOpen(true);
+              },
+            },
+          );
         },
       },
     );
@@ -207,8 +215,8 @@ export function ReaderScreen() {
         {notebookOpen ? (
           <NotebookPanel
             bookId={bookId}
-            initialActiveNoteId={activeNoteId}
             initialNote={initialNote}
+            initialHighlight={initialHighlight}
             onClose={() => setNotebookOpen(false)}
           />
         ) : null}

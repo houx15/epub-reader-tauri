@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { ReaderSettingsPanel } from "./ReaderSettingsPanel";
 
 const defaults = {
@@ -13,10 +14,18 @@ const defaults = {
 };
 
 describe("ReaderSettingsPanel", () => {
-  it("renders typography and theme controls", () => {
+  it("matches the reference settings dialog structure", async () => {
     render(<ReaderSettingsPanel settings={defaults} onChange={() => {}} onClose={() => {}} />);
     expect(screen.getByRole("dialog", { name: /settings/i })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /general/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /general/i })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /appearance/i })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /llm/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /voice/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/auto-save interval/i)).toBeInTheDocument();
+    expect(screen.getByText(/notes are auto-saved/i)).toBeInTheDocument();
+    expect(screen.getByText(/press/i)).toHaveTextContent("Press Settings to open settings");
+
+    await userEvent.click(screen.getByRole("tab", { name: /appearance/i }));
     expect(screen.getByRole("tab", { name: /appearance/i })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByLabelText(/font size/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /sepia/i })).toBeInTheDocument();
@@ -26,6 +35,7 @@ describe("ReaderSettingsPanel", () => {
   it("theme button forwards as string", () => {
     const onChange = vi.fn();
     render(<ReaderSettingsPanel settings={defaults} onChange={onChange} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("tab", { name: /appearance/i }));
     fireEvent.click(screen.getByRole("button", { name: /dark/i }));
     expect(onChange).toHaveBeenCalledWith("theme", "dark");
   });

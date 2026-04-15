@@ -11,7 +11,7 @@ interface Props {
 
 export function ReaderSettingsPanel({ settings, onChange, onClose }: Props) {
   const [activeTab, setActiveTab] = useState<"general" | "appearance">(
-    "appearance",
+    "general",
   );
 
   return (
@@ -63,12 +63,19 @@ export function ReaderSettingsPanel({ settings, onChange, onClose }: Props) {
             <div className="settings-tab-content">
               <h3>General Settings</h3>
               <div className="setting-group">
-                <label>Reading profile</label>
+                <label>Auto-save Interval</label>
                 <p className="setting-description">
-                  Stage 1 keeps the reader focused on local EPUB reading,
-                  notes, highlights, and reading position.
+                  Notes are auto-saved 2 seconds after you stop typing.
                 </p>
-                <div className="setting-value">Current book settings</div>
+                <div className="setting-value">2 seconds (fixed)</div>
+              </div>
+              <div className="setting-group">
+                <label>Notes Folder</label>
+                <p className="setting-description">
+                  Stage 1 stores notes, highlights, and reading position in the
+                  local Tauri app data folder.
+                </p>
+                <div className="setting-value">Default app data folder</div>
               </div>
             </div>
           ) : (
@@ -85,7 +92,7 @@ export function ReaderSettingsPanel({ settings, onChange, onClose }: Props) {
 
         <div className="settings-footer">
           <div className="keyboard-hint">
-            <span>Press Settings to reopen this panel</span>
+            <span>Press Settings to open settings</span>
           </div>
           <div className="settings-actions">
             <button type="button" className="btn-secondary" onClick={onClose}>

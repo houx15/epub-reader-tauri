@@ -335,7 +335,8 @@ describe("ReaderScreen", () => {
         }),
       );
     });
-    expect(await screen.findByTestId("editor-stub")).toBeInTheDocument();
+    expect(await screen.findByText(/hello/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/note for hello/i)).toBeInTheDocument();
   });
 
   it("notebook button toggles NotebookPanel visibility", async () => {
@@ -363,6 +364,7 @@ describe("ReaderScreen", () => {
 
     await userEvent.click(screen.getByRole("button", { name: /settings/i }));
 
+    await userEvent.click(await screen.findByRole("tab", { name: /appearance/i }));
     const darkBtn = await screen.findByRole("button", { name: /^dark$/i });
     await userEvent.click(darkBtn);
 
