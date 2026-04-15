@@ -65,17 +65,24 @@ export function ReaderSettingsPanel({ settings, onChange, onClose }: Props) {
               <div className="setting-group">
                 <label>Auto-save Interval</label>
                 <p className="setting-description">
-                  Notes are auto-saved 2 seconds after you stop typing.
+                  Notes are auto-saved 2 seconds after you stop typing
                 </p>
                 <div className="setting-value">2 seconds (fixed)</div>
               </div>
               <div className="setting-group">
                 <label>Notes Folder</label>
                 <p className="setting-description">
-                  Stage 1 stores notes, highlights, and reading position in the
-                  local Tauri app data folder.
+                  Choose where notes and metadata are stored
                 </p>
-                <div className="setting-value">Default app data folder</div>
+                <div className="setting-value">(Default app data folder)</div>
+                <div className="settings-inline-actions">
+                  <button type="button" className="btn-secondary">
+                    Choose Folder
+                  </button>
+                  <button type="button" className="btn-secondary">
+                    Move Existing Notes Here
+                  </button>
+                </div>
               </div>
             </div>
           ) : (
@@ -92,7 +99,10 @@ export function ReaderSettingsPanel({ settings, onChange, onClose }: Props) {
 
         <div className="settings-footer">
           <div className="keyboard-hint">
-            <span>Press Settings to open settings</span>
+            <span className="keyboard-hint__icon" aria-hidden="true">
+              ?
+            </span>
+            <span>Press ⌘, to open settings</span>
           </div>
           <div className="settings-actions">
             <button type="button" className="btn-secondary" onClick={onClose}>

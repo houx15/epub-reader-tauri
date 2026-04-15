@@ -22,7 +22,7 @@ export function TypographyControls({ settings, onChange }: Props) {
         </select>
       </div>
       <div className="setting-group">
-        <label htmlFor="reader-font-size">Font size: {settings.fontSize}px</label>
+        <label htmlFor="reader-font-size">EPUB Font Size: {settings.fontSize}px</label>
         <input
           id="reader-font-size"
           className="slider"

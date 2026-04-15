@@ -22,12 +22,20 @@ describe("ReaderSettingsPanel", () => {
     expect(screen.queryByRole("tab", { name: /llm/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /voice/i })).not.toBeInTheDocument();
     expect(screen.getByText(/auto-save interval/i)).toBeInTheDocument();
-    expect(screen.getByText(/notes are auto-saved/i)).toBeInTheDocument();
-    expect(screen.getByText(/press/i)).toHaveTextContent("Press Settings to open settings");
+    expect(screen.getByText(/notes are auto-saved/i)).toHaveTextContent(
+      "Notes are auto-saved 2 seconds after you stop typing",
+    );
+    expect(screen.getByText(/choose where notes/i)).toHaveTextContent(
+      "Choose where notes and metadata are stored",
+    );
+    expect(screen.getByText("(Default app data folder)")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /choose folder/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /move existing notes here/i })).toBeInTheDocument();
+    expect(screen.getByText(/press/i)).toHaveTextContent("Press ⌘, to open settings");
 
     await userEvent.click(screen.getByRole("tab", { name: /appearance/i }));
     expect(screen.getByRole("tab", { name: /appearance/i })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByLabelText(/font size/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/epub font size/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /sepia/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /save changes/i })).toBeInTheDocument();
   });
